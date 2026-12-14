@@ -135,6 +135,8 @@ mod tests {
     fn git(cwd: &Path, args: &[&str]) {
         let output = Command::new("git")
             .args(args)
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
             .current_dir(cwd)
             .output()
             .unwrap();

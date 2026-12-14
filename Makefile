@@ -22,7 +22,9 @@ $(GHOSTTY):
 		else printf 'error: zig %s is required\n' "$$want"; exit 1; fi; \
 	fi; \
 	have=$$(zig version); \
-	if [ "$$have" != "$$want" ]; then printf 'error: vendor/ghostty needs zig %s, found %s\n' "$$want" "$$have"; exit 1; fi
+	if ! awk -v w="$$want" -v h="$$have" 'BEGIN { sub(/[-+].*/, "", w); sub(/[-+].*/, "", h); nw = split(w, a, "."); nh = split(h, b, "."); if (nw != 3 || nh != 3) exit 1; for (i = 1; i <= 3; i++) if (a[i] !~ /^[0-9]+$$/ || b[i] !~ /^[0-9]+$$/) exit 1; exit !(b[1] + 0 == a[1] + 0 && b[2] + 0 == a[2] + 0 && b[3] + 0 >= a[3] + 0) }'; then \
+		printf 'error: vendor/ghostty needs zig >=%s (<same minor), found %s\n' "$$want" "$$have"; exit 1; \
+	fi
 
 build: $(GHOSTTY) ## Debug build
 	$(CARGO) build -p combe

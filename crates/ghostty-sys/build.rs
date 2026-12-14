@@ -119,6 +119,25 @@ fn required_zig_version(ghostty: &Path) -> String {
         .expect("minimum_zig_version in build.zig.zon")
 }
 
+fn parse_zig_version(version: &str) -> (u64, u64, u64) {
+    let core = version.trim().split(['-', '+']).next().unwrap_or("");
+    let mut parts = core.split('.');
+    let major = parts
+        .next()
+        .and_then(|part| part.parse().ok())
+        .unwrap_or_else(|| panic!("invalid zig version: {version}"));
+    let minor = parts
+        .next()
+        .and_then(|part| part.parse().ok())
+        .unwrap_or_else(|| panic!("invalid zig version: {version}"));
+    let patch = parts
+        .next()
+        .and_then(|part| part.parse().ok())
+        .unwrap_or_else(|| panic!("invalid zig version: {version}"));
+    assert!(parts.next().is_none(), "invalid zig version: {version}");
+    (major, minor, patch)
+}
+
 fn require_zig(zig: &str, want: &str) {
     let output = Command::new(zig)
         .arg("version")
@@ -127,9 +146,12 @@ fn require_zig(zig: &str, want: &str) {
             panic!("cannot run `{zig} version`: {err}. Install zig {want} (brew install zig)")
         });
     let have = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    assert_eq!(
-        have, want,
-        "vendor/ghostty needs zig {want}, found {have}. Set ZIG=/path/to/zig or install zig {want}"
+    let (want_major, want_minor, want_patch) = parse_zig_version(want);
+    let (have_major, have_minor, have_patch) = parse_zig_version(&have);
+    assert!(
+        have_major == want_major && have_minor == want_minor && have_patch >= want_patch,
+        "vendor/ghostty needs zig >={want} (<{want_major}.{}), found {have}. Set ZIG=/path/to/zig or install zig {want}",
+        want_minor + 1
     );
 }
 

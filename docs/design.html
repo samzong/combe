@@ -18,8 +18,6 @@
       --idle: #ffffff0d;
       --prompt: #8dbfac;
       --cursor: #2f81f7;
-      --quota-glass: linear-gradient(145deg, #ffffff08, #ffffff00 48%, #ffffff03), #3b3d411a;
-      --quota-open: linear-gradient(145deg, #ffffff14, #ffffff02 48%, #ffffff07), #292b2f70;
       --solid: #37393e;
       --bg: #161719;
       --fg: #f1f1f2;
@@ -67,8 +65,6 @@
       --glass-edge: inset 0 0 0 .75px #ffffffb0, inset 0 1px .5px #ffffffd0;
       --glass-panel-edge: inset 0 0 0 .75px #ffffffb0, inset 0 1px .5px #ffffffd0;
       --glass-filter: blur(28px) saturate(135%);
-      --quota-glass: linear-gradient(145deg, #ffffff70, #ffffff10 48%, #ffffff30), #d9dce31a;
-      --quota-open: linear-gradient(145deg, #ffffffa0, #ffffff30 48%, #ffffff70), #e1e3e89e;
       --solid: #eceef1;
     }
     * { box-sizing: border-box; }
@@ -196,7 +192,7 @@
     .window.command-held .row[data-shortcut] .shortcut { opacity: 1; }
     .window.command-held .row[data-shortcut] .check { opacity: 0; }
     .row:hover, .row:focus-visible { background: var(--selection); }
-    .right { position: absolute; inset: 0; border-radius: inherit; display: grid; grid-template-rows: calc(36px + 2 * var(--inset)) minmax(0, 1fr) calc(28px + var(--inset)); }
+    .right { position: absolute; inset: 0; border-radius: inherit; display: grid; grid-template-rows: calc(36px + 2 * var(--inset)) minmax(0, 1fr); }
     .tabs { display: flex; gap: var(--inset); align-items: center; padding: var(--inset); padding-left: calc(var(--menu-right) + var(--inset)); padding-right: calc(48px + var(--inset)); }
     .tab { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 36px; width: 180px; padding: 0 14px; border-radius: var(--radius-control); color: var(--muted); font-size: 12px; white-space: nowrap; background: var(--idle); }
     .tab.on { background: var(--glass-tab); color: var(--text-strong); box-shadow: var(--glass-tab-edge), 0 2px 6px #00000012; backdrop-filter: var(--glass-filter); -webkit-backdrop-filter: var(--glass-filter); }
@@ -215,7 +211,7 @@
     .overview-button:hover { color: var(--fg); }
     .overview-button:active::before { background: var(--button-pressed); }
     .overview-button[aria-expanded="true"]::before { background: var(--selection); }
-    .overview { position: absolute; left: var(--inset); right: var(--inset); top: calc(36px + 2 * var(--inset)); bottom: calc(28px + var(--inset)); z-index: 5; background: var(--bg); overflow-y: auto; scrollbar-width: thin; transition: left 380ms var(--ease); }
+    .overview { position: absolute; left: var(--inset); right: var(--inset); top: calc(36px + 2 * var(--inset)); bottom: var(--inset); z-index: 5; background: var(--bg); overflow-y: auto; scrollbar-width: thin; transition: left 380ms var(--ease); }
     .window.pinned .overview { left: calc(var(--menu-right) + var(--inset)); }
     .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; padding: 24px; align-content: start; }
     .card { display: block; width: 100%; max-width: 400px; padding: 8px; border: 0; border-radius: var(--radius-row); background: transparent; color: var(--fg); text-align: center; }
@@ -223,29 +219,13 @@
     .card .shot { aspect-ratio: 1.6; overflow: hidden; padding: 5px; background: var(--bg); color: var(--text-soft); font: 300 8px/10px "Fira Code", "Noto Sans Mono CJK SC", Menlo, monospace; text-align: left; white-space: pre-wrap; }
     .card .shot [data-prompt] { color: var(--prompt); }
     .card .title { display: block; height: 20px; margin-top: 8px; line-height: 20px; font-size: 12px; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .term { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; margin: 0 var(--inset); overflow: hidden; transition: margin-left 380ms var(--ease); }
-    .window.pinned .term, .window.pinned .status-line { margin-left: calc(var(--menu-right) + var(--inset)); }
+    .term { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; margin: 0 var(--inset) var(--inset); overflow: hidden; transition: margin-left 380ms var(--ease); }
+    .window.pinned .term { margin-left: calc(var(--menu-right) + var(--inset)); }
     .term.single { grid-template-columns: 1fr; }
     .pane { padding: 8px; border-left: .5px solid var(--line); color: var(--text-soft); font: 300 12px/15px "Fira Code", "Noto Sans Mono CJK SC", Menlo, monospace; white-space: pre-wrap; overflow: hidden; }
     .pane:first-child { border-left: 0; }
     .pane [data-prompt] { color: var(--prompt); }
     .caret { display: inline-block; width: 8px; height: 16px; background: var(--cursor); vertical-align: -2px; }
-    .status-line { position: relative; margin: 0 var(--inset) var(--inset); color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; transition: margin-left 380ms var(--ease); }
-    .quota { position: absolute; left: 0; bottom: 0; width: 176px; height: 28px; border-radius: 14px; overflow: hidden; background: var(--quota-glass); box-shadow: inset 0 0 0 .5px #ffffff12; backdrop-filter: var(--glass-filter); -webkit-backdrop-filter: var(--glass-filter); transform-origin: bottom left; transition: width 340ms var(--ease), height 340ms var(--ease), box-shadow 340ms var(--ease), background 260ms ease; }
-    .quota.open { width: 304px; height: calc(28px + var(--quota-details-height, 222px)); background: var(--quota-open); box-shadow: inset 0 0 0 .75px #ffffff20, inset 0 1px .5px #ffffff18, 0 -6px 32px #00000030, 0 6px 18px #00000020; }
-    .quota-trigger { position: absolute; bottom: 0; left: 0; display: flex; align-items: center; gap: 18px; width: 176px; height: 28px; padding: 0 8px; border: 0; border-radius: 14px; background: transparent; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-    .quota-trigger > span { display: flex; gap: 6px; white-space: nowrap; }
-    .quota-trigger b.warn, .quota-row strong.warn { color: #ff453a; }
-    .quota-trigger b { color: var(--text-soft); font-weight: 500; }
-    .quota-details { position: absolute; left: 0; bottom: 28px; width: 304px; padding: 16px 16px 12px; opacity: 0; transform: translateY(8px); transition: opacity 140ms ease, transform 300ms var(--ease); }
-    .quota.open .quota-details { opacity: 1; transform: translateY(0); transition-delay: 65ms, 0ms; }
-    .quota-row { display: grid; grid-template-columns: 50px 1fr 74px; align-items: center; column-gap: 8px; }
-    .quota-reset { text-align: right; }
-    .quota-provider + .quota-provider { margin-top: 16px; }
-    .quota-provider h2 { margin: 0 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--fg); }
-    .quota-row { height: 30px; color: var(--muted); }
-    .quota-row strong { font-size: 13px; font-weight: 500; color: var(--fg); }
-    .quota-reset { color: var(--muted); }
     .footnote { margin: 18px 2px 0; color: var(--muted); font-size: 11px; display: flex; justify-content: space-between; }
     .footnote kbd { font: inherit; color: var(--text-soft); }
     .toast { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--solid); border: .5px solid #ffffff22; padding: 9px 15px; border-radius: 10px; z-index: 10; box-shadow: 0 8px 24px #0004; color: var(--fg); }
@@ -317,19 +297,15 @@
     :root[data-appearance="light"] .spacing-inspector td button { color: #00687c; }
     .spacing-inspector tr[aria-selected="true"] { background: #26bfd60d; }
     .spacing-empty { color: var(--muted); }
-    .quota[data-provider="claude"] { width: 92px; }
-    .quota[data-provider="claude"].open { width: 304px; }
-    .quota[data-provider="claude"] .quota-trigger { width: 92px; }
-    .quota[data-provider="claude"] .quota-provider:last-child, .quota[data-provider="claude"] .quota-trigger > span:last-child { display: none; }
     @media (max-width: 800px) { body { padding: 24px 16px; } .note { align-items: start; flex-direction: column; gap: 8px; } .note .hint { display: none; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0ms !important; } }
-    @media (prefers-reduced-transparency: reduce) { .platter, .window.peek .platter, .window.pinned .platter, .tab.on, .quota, .quota.open { background: var(--solid); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+    @media (prefers-reduced-transparency: reduce) { .platter, .window.peek .platter, .window.pinned .platter, .tab.on { background: var(--solid); backdrop-filter: none; -webkit-backdrop-filter: none; } }
   </style>
 </head>
 <body>
   <main class="page">
-    <div class="note"><span><strong>Combe</strong>Interface design</span><div class="preview-tools"><label>Appearance <select id="appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Component <select id="component"><option value="workspace">Workspace</option><option value="typography">Typography</option><option value="find">Find bar</option><option value="down">Split down</option><option value="zoom">Zoomed pane</option><option value="confirm">Close confirmation</option><option value="claude">One provider</option><option value="none">No quota snapshot</option></select></label><label class="spacing-toggle"><input id="spacing-toggle" type="checkbox" aria-controls="spacing-inspector">Show spacing</label></div></div>
-    <div id="spacing-toolbar" class="spacing-controls spacing-toolbar" hidden><label>Area <select id="spacing-area"><option value="window">Window</option><option value="header">Workspace header</option><option value="tabs">Tabs</option><option value="sidebar">Sidebar catalog</option><option value="terminal" selected>Terminal and splits</option><option value="quota">Quota</option><option value="find">Find bar</option><option value="system">System controls</option><option value="radii">Corner radii</option><option value="all">All areas</option></select></label><label>Measure <select id="spacing-metric"></select></label><label>Sidebar <select id="spacing-sidebar"><option value="closed">Closed</option><option value="open">Transient</option><option value="pinned">Pinned</option></select></label><button type="button" id="spacing-all">Area overview</button><output id="spacing-active" class="spacing-readout"></output></div>
+    <div class="note"><span><strong>Combe</strong>Interface design</span><div class="preview-tools"><label>Appearance <select id="appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Component <select id="component"><option value="workspace">Workspace</option><option value="typography">Typography</option><option value="find">Find bar</option><option value="down">Split down</option><option value="zoom">Zoomed pane</option><option value="confirm">Close confirmation</option></select></label><label class="spacing-toggle"><input id="spacing-toggle" type="checkbox" aria-controls="spacing-inspector">Show spacing</label></div></div>
+    <div id="spacing-toolbar" class="spacing-controls spacing-toolbar" hidden><label>Area <select id="spacing-area"><option value="window">Window</option><option value="header">Workspace header</option><option value="tabs">Tabs</option><option value="sidebar">Sidebar catalog</option><option value="terminal" selected>Terminal and splits</option><option value="find">Find bar</option><option value="system">System controls</option><option value="radii">Corner radii</option><option value="all">All areas</option></select></label><label>Measure <select id="spacing-metric"></select></label><label>Sidebar <select id="spacing-sidebar"><option value="closed">Closed</option><option value="open">Transient</option><option value="pinned">Pinned</option></select></label><button type="button" id="spacing-all">Area overview</button><output id="spacing-active" class="spacing-readout"></output></div>
     <div class="stage">
       <div class="window" id="win">
         <aside class="menu" id="hot" aria-label="Workspace catalog">
@@ -353,35 +329,17 @@
           <div class="tabs" id="tabs"></div>
           <button class="overview-button" id="overview-button" type="button" title="Tab Overview (⌘⇧\)" aria-label="Tab Overview" aria-expanded="false" aria-keyshortcuts="Meta+Shift+Backslash"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg></button>
           <div class="term"><div class="pane" id="left"></div><div class="pane" id="right"></div></div>
-          <footer class="status-line" aria-label="Usage status">
-            <div class="quota" id="quota">
-              <div class="quota-details" id="quota-details" role="region" aria-label="Quota details" tabindex="-1" inert>
-                <section class="quota-provider" aria-labelledby="quota-claude">
-                  <h2 id="quota-claude">Claude</h2>
-                  <div class="quota-row" role="group" aria-label="5 hours, 82 percent remaining, resets in 0 minutes"><span>5h</span><strong>82%</strong><span class="quota-reset">0m</span></div>
-                  <div class="quota-row" role="group" aria-label="7 days, 84 percent remaining, resets in 4 days 4 hours"><span>7d</span><strong>84%</strong><span class="quota-reset">4d 4h</span></div>
-                </section>
-                <section class="quota-provider" aria-labelledby="quota-codex">
-                  <h2 id="quota-codex">Codex</h2>
-                  <div class="quota-row" role="group" aria-label="7 days, 12 percent remaining, resets in 4 days 23 hours"><span>7d</span><strong class="warn">12%</strong><span class="quota-reset">4d 23h</span></div>
-                </section>
-              </div>
-              <button class="quota-trigger" id="quota-trigger" type="button" aria-expanded="false" aria-controls="quota-details">
-                <span>Claude <b>82%</b></span><span>Codex <b class="warn">12%</b></span>
-              </button>
-            </div>
-          </footer>
         </section>
         <dialog id="close-confirm"><form method="dialog"><h2>Close terminal?</h2><p>A process is still running in this terminal.</p><div class="actions"><button value="cancel" autofocus>Cancel</button><button value="close">Close</button></div></form></dialog>
         <div class="toast" id="toast" role="status" hidden></div>
       </div>
     </div>
-    <div class="footnote"><span>HTML interaction reference · sample terminal and quota data</span><span><kbd>esc</kbd> Dismiss · <kbd>⌘ B</kbd> Pin / unpin · <kbd>⌘ ⇧ \</kbd> Tab Overview</span></div>
+    <div class="footnote"><span>HTML interaction reference · sample terminal data</span><span><kbd>esc</kbd> Dismiss · <kbd>⌘ B</kbd> Pin / unpin · <kbd>⌘ ⇧ \</kbd> Tab Overview</span></div>
     <section id="spacing-inspector" class="spacing-inspector" aria-label="Spacing inspection" hidden>
       <a href="spacing.md">Complete spacing inventory</a>
       <p>Canvas labels measure this prototype in unscaled CSS px. Native values are AppKit pt; N marks a difference. Text edges mean layout boxes, not glyph ink. Click an ID to isolate one measurement. Hidden states remain listed.</p>
       <p>For corner radii, select <strong>Corner radii</strong>. R01–R26 separate visible surfaces, transparent targets, focus rings and system-owned shapes. Tab glass and hover use18 pt, Tab focus uses16 pt, and list rows use16 pt. Other native shapes are unchanged. See the <a href="radii.md">radius inventory</a>.</p>
-      <p>Applied: terminal padding 8 pt; header text left inset 12 pt; Add–Pin gap and Pin right inset 4 pt; quota summary inset 8 pt; details inset 16/16/12/16 pt and gaps 8 pt. Other values remain unchanged.</p>
+      <p>Applied: terminal padding 8 pt; header text left inset 12 pt; Add–Pin gap and Pin right inset 4 pt. Other values remain unchanged.</p>
       <p>Native baseline: normal window, 1200 × 780 pt root content, 300 pt sidebar, tabs at scroll start. Narrow headers clamp text frames; full screen changes traffic-light reservation. The prototype canvas is 1200 × 760 px. G means current glass height; W/H mean root content width/height.</p>
       <p id="spacing-selection" class="spacing-selection" role="status"></p>
       <div class="spacing-table-wrap"><table><thead><tr><th>ID</th><th>Relationship</th><th>Native source · pt</th><th>Prototype live · px</th><th>Recommended · pt</th></tr></thead><tbody id="spacing-rows"></tbody></table></div>
@@ -658,9 +616,6 @@
         bar.querySelector('button:last-child').addEventListener("click", () => bar.remove());
         left.append(bar);
       }
-      document.querySelector('.status-line').hidden = value === "none";
-      document.querySelector('.right').style.gridTemplateRows = value === "none" ? "60px minmax(0, 1fr)" : "";
-      document.getElementById("quota").dataset.provider = value === "claude" ? "claude" : "all";
       const dialog = document.getElementById("close-confirm");
       if (value === "confirm" && !dialog.open) dialog.showModal();
     }
@@ -883,13 +838,11 @@
     window.addEventListener("blur", () => {
       win.classList.remove("command-held");
       clearTimeout(menuTimer);
-      clearTimeout(quotaTimer);
     });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         win.classList.remove("command-held");
         clearTimeout(menuTimer);
-        clearTimeout(quotaTimer);
       }
     });
     document.getElementById("add").addEventListener("click", () => {
@@ -899,65 +852,6 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
     });
-    const quota = document.getElementById("quota");
-    const quotaTrigger = document.getElementById("quota-trigger");
-    const quotaDetails = document.getElementById("quota-details");
-    let quotaTimer;
-    let quotaKeyboard = false;
-
-    function setQuotaOpen(open) {
-      clearTimeout(quotaTimer);
-      if (!open) quotaKeyboard = false;
-      quota.classList.toggle("open", open);
-      quotaTrigger.setAttribute("aria-expanded", String(open));
-      quotaDetails.inert = !open;
-    }
-
-    quota.addEventListener("pointerenter", event => {
-      clearTimeout(quotaTimer);
-      if (event.pointerType === "touch" || event.buttons || quota.classList.contains("open")) return;
-      quotaTimer = setTimeout(() => setQuotaOpen(true), 150);
-    });
-    quota.addEventListener("pointerleave", () => {
-      clearTimeout(quotaTimer);
-      if (quota.classList.contains("open")) {
-        quotaTimer = setTimeout(() => {
-          if (!(quotaKeyboard && quota.contains(document.activeElement))) setQuotaOpen(false);
-        }, 250);
-      }
-    });
-    quota.addEventListener("keydown", () => {
-      quotaKeyboard = true;
-      if (quota.classList.contains("open")) clearTimeout(quotaTimer);
-    });
-    quota.addEventListener("pointerdown", () => { quotaKeyboard = false; });
-    quota.addEventListener("focusout", event => {
-      if (!quota.contains(event.relatedTarget)) setQuotaOpen(false);
-    });
-    quotaTrigger.addEventListener("click", event => {
-      setQuotaOpen(event.detail === 0 || event.pointerType === "touch" ? !quota.classList.contains("open") : true);
-      quotaKeyboard = quota.classList.contains("open") && event.detail === 0;
-    });
-    quotaTrigger.addEventListener("keydown", event => {
-      if (event.key !== "ArrowUp") return;
-      event.preventDefault();
-      setQuotaOpen(true);
-      quotaDetails.focus({ preventScroll: true });
-    });
-    document.addEventListener("pointerdown", event => {
-      clearTimeout(quotaTimer);
-      if (!quota.contains(event.target)) setQuotaOpen(false);
-    });
-    document.addEventListener("keydown", event => {
-      if (event.key !== "Escape") return;
-      clearTimeout(quotaTimer);
-      if (!quota.classList.contains("open")) return;
-      setQuotaOpen(false);
-      quotaTrigger.focus({ preventScroll: true });
-    });
-    new ResizeObserver(() => {
-      quota.style.setProperty("--quota-details-height", `${quotaDetails.offsetHeight}px`);
-    }).observe(quotaDetails);
     new ResizeObserver(() => {
       win.style.setProperty("--list-height", `${catalog.offsetHeight}px`);
     }).observe(list);

@@ -3,7 +3,7 @@
     {"id": "W01", "group": "window", "label": "Glass → window edges", "native": {"T": "12", "R": "window − sidebar − 12", "B": "12 pinned; flexible otherwise", "L": "12 open; 84 closed"}, "proposal": "Keep outer 12; keep closed left 84", "geometry": {"type": "inset", "outer": "#win", "inner": ".platter", "mask": "TRBL"}, "note": "Sidebar width is adjustable. Right and unpinned bottom are remaining space, not spacing tokens. Normal window values; full screen uses a 12pt leading inset.", "source": "sidebar_panel.rs:layout"},
     {"id": "W02", "group": "window", "label": "Glass → first tab", "native": "12", "proposal": "12", "geometry": {"type": "gap", "a": ".platter", "ae": "R", "b": ".tab", "be": "L"}, "note": "The header and tabs stay in place in all sidebar states. Measured at the start of the tab scroll range.", "source": "window.rs:layout_chrome"},
     {"id": "W03", "group": "window", "label": "Glass → terminal area, pinned", "native": "12", "proposal": "12", "geometry": {"type": "gap", "a": ".platter", "ae": "R", "b": ".term", "be": "L"}, "note": "In transient mode the panel overlaps the terminal; a negative measurement means overlap.", "source": "window.rs:layout_chrome"},
-    {"id": "W04", "group": "window", "label": "Terminal area → window edges", "native": {"T": "60", "R": "12", "B": "40 with quota; 12 without", "L": "sidebar + 24 pinned; 12 otherwise"}, "proposal": "Keep outer layout", "geometry": {"type": "inset", "outer": "#win", "inner": ".term", "mask": "TRBL"}, "note": "This locates the complete terminal area, which can contain multiple surfaces. Each surface has separate E01 padding.", "source": "window.rs:layout_chrome"},
+    {"id": "W04", "group": "window", "label": "Terminal area → window edges", "native": {"T": "60", "R": "12", "B": "12", "L": "sidebar + 24 pinned; 12 otherwise"}, "proposal": "Keep outer layout", "geometry": {"type": "inset", "outer": "#win", "inner": ".term", "mask": "TRBL"}, "note": "This locates the complete terminal area, which can contain multiple surfaces. Each surface has separate E01 padding.", "source": "window.rs:layout_chrome"},
     {"id": "W05", "group": "window", "label": "Tab row allocation → terminal area", "native": "0", "proposal": "0", "geometry": {"type": "gap", "a": ".tabs", "ae": "B", "b": ".term", "be": "T"}, "note": "60pt is the top row allocation; there is no extra gap after it.", "source": "window.rs:layout_chrome"},
     {"id": "W06", "group": "window", "label": "Window content size", "native": {"X": "1200 default", "Y": "780 default"}, "proposal": "Use 1200 × 780 for parity", "geometry": {"type": "size", "selector": "#win"}, "note": "Size, not spacing. The current prototype intentionally remains 1200 × 760 during this audit.", "source": "habits.rs:47–48"},
     {"id": "W07", "group": "window", "label": "Window and sidebar corner radii", "native": "34 window / 18 sidebar; fullscreen 0 window", "proposal": "Keep", "geometry": {"type": "info", "selector": ".platter"}, "note": "Radii are shape geometry, not empty-space tokens.", "source": "window.rs:WINDOW_RADIUS; sidebar_panel.rs:SIDEBAR_RADIUS"},
@@ -64,34 +64,13 @@
     {"id": "E03", "group": "terminal", "label": "Tab bottom → first text line box", "native": "20 + grid remainder", "proposal": "20 + grid remainder", "geometry": {"type": "contentGap", "a": ".tab", "ae": "B", "b": ".pane", "be": "T"}, "note": "Includes the12pt gap below the tab plus8pt surface padding. Glyph ink sits inside a line box.", "source": "tab_bar.rs:TabBar::update; habits.rs:35–37"},
     {"id": "E04", "group": "terminal", "label": "Pinned glass right → text area left", "native": "20 + grid remainder", "proposal": "20 + grid remainder", "geometry": {"type": "contentGap", "a": ".platter", "ae": "R", "b": ".pane", "be": "L"}, "note": "12pt outer gap plus8pt inner padding. In transient mode the glass overlays the terminal.", "source": "window.rs:layout_chrome; habits.rs:35–37"},
     {"id": "E05", "group": "terminal", "label": "Last pane text area → window right", "native": "20 + grid remainder", "proposal": "20 + grid remainder", "geometry": {"type": "contentGap", "a": ".pane:last-child", "ae": "R", "b": "#win", "be": "R", "contentA": true}, "note": "12pt outer gap plus the final pane's8pt inner padding.", "source": "window.rs:layout_chrome; habits.rs:35–37"},
-    {"id": "E06", "group": "terminal", "label": "Text area bottom → window bottom", "native": "48 with quota; 20 without; plus grid remainder", "proposal": "48 with quota; 20 without, plus remainder", "geometry": {"type": "contentGap", "a": ".pane", "ae": "B", "b": "#win", "be": "B", "contentA": true}, "note": "40pt status allocation plus8pt padding. Without quota, native still reserves12pt outside the surface. Measures the bottommost visible pane in either split direction.", "source": "window.rs:layout_chrome; habits.rs:35–37"},
+    {"id": "E06", "group": "terminal", "label": "Text area bottom → window bottom", "native": "20 + grid remainder", "proposal": "20 + grid remainder", "geometry": {"type": "contentGap", "a": ".pane", "ae": "B", "b": "#win", "be": "B", "contentA": true}, "note": "12pt outer bottom inset plus 8pt surface padding. Measures the bottommost visible pane in either split direction.", "source": "window.rs:layout_chrome; habits.rs:35–37"},
     {"id": "E07", "group": "terminal", "label": "Ghostty grid balance", "native": "Enabled; full cells plus distributed pixel remainder", "proposal": "Keep enabled", "geometry": {"type": "info", "selector": ".pane"}, "note": "8pt is the explicit base, not a promise that each visible edge is exactly8pt. Prototype does not simulate grid balancing.", "source": "vendor/ghostty/src/renderer/size.zig:49–83,279–301"},
     {"id": "E08", "group": "terminal", "label": "Terminal font and line height", "native": "13pt compiled default; cell metrics owned by Ghostty/CoreText", "proposal": "Keep13pt; label prototype line-height as illustrative", "geometry": {"type": "info", "selector": ".pane"}, "note": "Prototype13px/16px differs from the native grid. Padding recommendations do not change font or line height.", "source": "habits.rs:6–9; vendor/ghostty/src/font/metrics.zig:265–283"},
-    {"id": "E09", "group": "terminal", "label": "Terminal area size", "native": {"X": "W − sidebar − 36 pinned; W − 24 otherwise", "Y": "H − 100 with quota; H − 72 without"}, "proposal": "Keep surface size; recover space inside", "geometry": {"type": "size", "selector": ".term"}, "note": "At1200 ×780, sidebar300 and quota:864 ×680. The prototype is20px shorter because its window is760px. W/H refer to the root content view, excluding system decoration.", "source": "window.rs:layout_chrome"},
+    {"id": "E09", "group": "terminal", "label": "Terminal area size", "native": {"X": "W − sidebar − 36 pinned; W − 24 otherwise", "Y": "H − 72"}, "proposal": "Keep surface size", "geometry": {"type": "size", "selector": ".term"}, "note": "At 1200 × 780 and sidebar 300: 864 × 708. The prototype is 20px shorter because its window is 760px. W/H refer to the root content view, excluding system decoration.", "source": "window.rs:layout_chrome"},
     {"id": "P01", "group": "terminal", "label": "Tab root / split container → surface", "native": "0 extra padding on every side", "proposal": "0", "geometry": {"type": "info", "selector": ".term"}, "note": "Surface padding E01 remains separate. Split, zoom and survivor promotion do not add another outer wrapper.", "source": "split.rs:32,56,74,114"},
     {"id": "P02", "group": "terminal", "label": "Pane → adjacent pane", "native": "0 extra gap; AppKit Thin divider", "proposal": "Keep0; retain native Thin", "geometry": {"type": "gap", "a": ".pane:first-child", "ae": "R", "b": ".pane:last-child", "be": "L"}, "note": "Prototype divider is a0.5px inside border. Native divider thickness is system-owned; no fixed thickness is declared.", "source": "split.rs:77"},
     {"id": "P03", "group": "terminal", "label": "Text area → text area across split", "native": "16 + Thin divider + grid remainders", "proposal": "16 + Thin + remainders", "geometry": {"type": "splitContent"}, "note": "Each pane contributes its own8pt padding. The equivalent vertical split follows the same rule.", "source": "habits.rs:35–37; split.rs:77"},
-    {"id": "P04", "group": "terminal", "label": "No quota: surface → window bottom", "native": "12", "proposal": "Keep12; align prototype", "geometry": {"type": "info", "selector": ".term"}, "note": "In the current No quota snapshot scene, the prototype leaves0 outside the surface. This is a recorded mismatch, not an applied change.", "source": "window.rs:layout_chrome"},
-    {"id": "Q01", "group": "quota", "label": "Quota chip → window bottom", "native": {"B": "12"}, "proposal": "12", "geometry": {"type": "inset", "outer": "#win", "inner": "#quota", "mask": "B"}, "note": "The chip shares the window bottom inset.", "source": "quota_panel.rs:100–122"},
-    {"id": "Q02", "group": "quota", "label": "Terminal surface left → quota left", "native": "0", "proposal": "Keep 0", "geometry": {"type": "gap", "a": ".term", "ae": "L", "b": "#quota", "be": "L"}, "note": "Summary text starts8pt from the terminal area edge, matching its base text inset. Ghostty grid balance can add remainder inside each pane.", "source": "quota_panel.rs:109"},
-    {"id": "Q03", "group": "quota", "label": "Terminal surface bottom → closed chip top", "native": "0", "proposal": "0", "geometry": {"type": "gap", "a": ".term", "ae": "B", "b": "#quota-trigger", "be": "T"}, "note": "28pt chip +12pt bottom inset uses40pt. Expansion covers the terminal without increasing the reserve.", "source": "quota_panel.rs:21–24,499–511"},
-    {"id": "Q04", "group": "quota", "label": "Quota chip size", "native": {"X": "measured summary text + 16", "Y": "28"}, "proposal": "Keep X measured summary text + 16 / Y 28", "geometry": {"type": "size", "selector": "#quota-trigger"}, "note": "Prototype fixes width176 for two providers or92 for one. Native width is content-derived. Horizontal text space is preserved; the summary hit target is12pt narrower.", "source": "quota_panel.rs:381–397"},
-    {"id": "Q05", "group": "quota", "label": "Summary horizontal padding", "native": {"R": "8", "L": "8"}, "proposal": "Keep R 8 / L 8", "geometry": {"type": "padding", "selector": "#quota-trigger", "mask": "RL"}, "note": "CSS top/bottom padding0 is not the vertical text gap. Q06 measures the line box separately.", "source": "quota_panel.rs:381–397; chrome_view.rs:194–202"},
-    {"id": "Q06", "group": "quota", "label": "Summary text line → chip top / bottom", "native": {"T": "5", "B": "5"}, "proposal": "Keep18pt line → 5pt top/bottom", "geometry": {"type": "inset", "outer": "#quota-trigger", "inner": ".quota-trigger > span", "mask": "TB"}, "note": "Prototype line box is16.8px, giving5.6px above/below. Native line frame is18pt.", "source": "chrome_view.rs:194–202"},
-    {"id": "Q07", "group": "quota", "label": "Provider name → percentage", "native": "2 font spaces", "proposal": "Keep 2 font spaces", "geometry": {"type": "textGap", "selector": ".quota-trigger > span"}, "note": "Rendered prototype text-box gap; Q08 shows the declared CSS gap. Native uses2 spaces inside a single string.", "source": "quota.rs:145"},
-    {"id": "Q08", "group": "quota", "label": "Provider name → percentage gap", "native": "2 font spaces", "proposal": "Keep 2 font spaces", "geometry": {"type": "css", "selector": ".quota-trigger > span", "property": "columnGap"}, "note": "Native does not define6pt. HTML explicitly defines6px. Measure a name/number pair, not the whole string.", "source": "quota.rs:145"},
-    {"id": "Q09", "group": "quota", "label": "Provider block → next provider block", "native": "3 font spaces", "proposal": "Keep 3 font spaces", "geometry": {"type": "gap", "a": ".quota-trigger > span:first-child", "ae": "R", "b": ".quota-trigger > span:last-child", "be": "L"}, "note": "Only applicable with two providers. HTML explicitly uses18px. Native uses3 spaces in a single string.", "source": "quota_panel.rs:385"},
-    {"id": "Q10", "group": "quota", "label": "Expanded summary → glass right", "native": "304 − content-derived chip width", "proposal": "Keep flexible", "geometry": {"type": "gap", "a": "#quota-trigger", "ae": "R", "b": "#quota", "be": "R"}, "note": "Prototype176px summary leaves128px when expanded. This is free panel space, not summary padding.", "source": "quota_panel.rs:499–507"},
-    {"id": "Q11", "group": "quota", "label": "Details → summary seam", "native": "0", "proposal": "0", "geometry": {"type": "gap", "a": "#quota-details", "ae": "B", "b": "#quota-trigger", "be": "T"}, "note": "Same glass surface; no separate gap or divider.", "source": "quota_panel.rs:547–549"},
-    {"id": "Q12", "group": "quota", "label": "Details padding", "native": {"T": "16", "R": "16", "B": "12", "L": "16"}, "proposal": "Keep T 16 / R 16 / B 12 / L 16", "geometry": {"type": "padding", "selector": "#quota-details"}, "note": "Details height is28 + sum(26 + row count ×30) +16 between providers. This includes all rows and the bottom inset.", "source": "quota_panel.rs:540–563"},
-    {"id": "Q13", "group": "quota", "label": "Window column → remaining column", "native": "8", "proposal": "Keep 8", "geometry": {"type": "gap", "a": ".quota-row > span:first-child", "ae": "R", "b": ".quota-row > strong", "be": "L"}, "note": "Three native columns are50 /132 /74 wide, with8pt gaps inside272pt.", "source": "quota_panel.rs:573–596"},
-    {"id": "Q14", "group": "quota", "label": "Remaining column → reset column", "native": "8", "proposal": "Keep 8", "geometry": {"type": "gap", "a": ".quota-row > strong", "ae": "R", "b": ".quota-row > .quota-reset", "be": "L"}, "note": "Same horizontal gap definition as Q13.", "source": "quota_panel.rs:573–596"},
-    {"id": "Q15", "group": "quota", "label": "Quota data row size", "native": {"X": "272 inner width", "Y": "30"}, "proposal": "Keep X 272 inner width / Y 30", "geometry": {"type": "size", "selector": ".quota-row"}, "note": "Row size, not its text padding. Neighbouring row boxes have no gap.", "source": "quota_panel.rs:573–602"},
-    {"id": "Q16", "group": "quota", "label": "Quota row text → row top / bottom", "native": {"T": "6", "B": "6"}, "proposal": "Keep18pt line → 6pt top/bottom", "geometry": {"type": "inset", "outer": ".quota-row", "inner": ".quota-row > span:first-child", "mask": "TB"}, "note": "For the percentage the prototype has a slightly different line height. Native all columns use18pt frames.", "source": "quota_panel.rs:573–596"},
-    {"id": "Q17", "group": "quota", "label": "Quota row → next row", "native": "0", "proposal": "0", "geometry": {"type": "gap", "a": ".quota-provider:first-child .quota-row:first-of-type", "ae": "B", "b": ".quota-provider:first-child .quota-row:last-child", "be": "T"}, "note": "Text-to-text distance adds both row insets:6 +0 +6 =12pt.", "source": "quota_panel.rs:602"},
-    {"id": "Q18", "group": "quota", "label": "Provider heading → first row box", "native": "8", "proposal": "Keep 8", "geometry": {"type": "gap", "a": ".quota-provider h2", "ae": "B", "b": ".quota-row", "be": "T"}, "note": "Native heading18pt; first row text starts6pt farther inside that row.", "source": "quota_panel.rs:563–573"},
-    {"id": "Q19", "group": "quota", "label": "Provider group → next heading", "native": "16", "proposal": "16", "geometry": {"type": "gap", "a": ".quota-provider:first-child .quota-row:last-child", "ae": "B", "b": ".quota-provider:last-child h2", "be": "T"}, "note": "Last row text-to-heading distance is22pt, including6pt row bottom inset.", "source": "quota_panel.rs:604"},
-    {"id": "Q20", "group": "quota", "label": "Quota corners / expansion sizing", "native": "14 radius closed and expanded; detail width304", "proposal": "Keep", "geometry": {"type": "info", "selector": "#quota"}, "note": "Same background and corner radius in both states. These are geometry values, not spacing.", "source": "quota_panel.rs:23–24,69,499–507"},
     {"id": "F01", "group": "find", "label": "Find bar → pane edges", "native": {"T": "6", "R": "6", "B": "Flexible", "L": "Flexible"}, "proposal": "Keep T 6 / R 6 / B Flexible / L Flexible", "geometry": {"type": "inset", "outer": ".pane", "inner": ".find-bar", "mask": "TRBL"}, "note": "The prototype currently uses top8/right12. The native bar is overlaid in the focused pane.", "source": "find_bar.rs:104–110"},
     {"id": "F02", "group": "find", "label": "Find bar size", "native": {"X": "max(0, min(340, initial pane width − 12))", "Y": "38"}, "proposal": "Keep X max(0, min(340, initial pane width − 12)) / Y 38", "geometry": {"type": "size", "selector": ".find-bar"}, "note": "Prototype is content-sized. Control height is not an external gap. Native width is computed at creation and not recomputed when that pane is later resized.", "source": "find_bar.rs:19–20,104–110"},
     {"id": "F03", "group": "find", "label": "Search field → bar edges", "native": {"T": "7", "B": "7", "L": "6"}, "proposal": "Keep T 7 / B 7 / L 6", "geometry": {"type": "inset", "outer": ".find-bar", "inner": ".find-bar input", "mask": "TBL"}, "note": "Native nominal field192 ×24. Browser120px input has different intrinsic padding.", "source": "find_bar.rs:123–132"},
@@ -119,11 +98,9 @@
     {"id": "R10", "group": "radii", "label": "Add / Pin button shape", "native": "14", "proposal": "Circle, diameter28", "geometry": {"type": "radius", "selector": "#pin"}, "note": "Add and pin share the circular button background.", "source": "chrome_view.rs:ActionButton::draw_rect"},
     {"id": "R11", "group": "radii", "label": "Session dot", "native": "Circle, diameter6 / radius3", "proposal": "Keep circle, radius3", "geometry": {"type": "radius", "selector": ".dot", "catalog": true}, "note": "Drawn with an oval in a square frame. A size-derived circle is not a general rounded-rectangle token.", "source": "chrome_view.rs:14,66–80"},
     {"id": "R12", "group": "radii", "label": "Command shortcut badge", "native": "Circle, diameter18 / radius9", "proposal": "Keep circle, radius9", "geometry": {"type": "radius", "selector": ".shortcut", "catalog": true}, "note": "The badge background exists only while shortcut hints are shown. Its geometry is reserved while hidden; selecting this ID measures that reserved shape.", "source": "chrome_view.rs:85–94"},
-    {"id": "R13", "group": "radii", "label": "Quota glass: closed / expanded", "native": "14", "proposal": "Keep14 in both states", "geometry": {"type": "radius", "selector": "#quota", "scene": "workspace", "quota": true}, "note": "The same glass panel grows upward. A28pt chip is a capsule; changing only the expanded radius would introduce a separate shape transition.", "source": "quota_panel.rs:69"},
-    {"id": "R14", "group": "radii", "label": "Quota summary button background", "native": "No independent fill", "proposal": "Keep no independent fill", "geometry": {"type": "radius", "selector": "#quota-trigger", "scene": "workspace"}, "note": "The native summary disables hover fill; the14pt visible surface belongs to R13. HTML14 on the transparent trigger is not another painted layer.", "source": "quota_panel.rs:392–408"},
     {"id": "R15", "group": "radii", "label": "Find bar glass", "native": "12", "proposal": "Keep12", "geometry": {"type": "radius", "selector": ".find-bar", "scene": "find"}, "note": "The material has radius12, but it is a sibling of the field and action buttons. Its clipping does not clip those sibling controls. Native height38; prototype height is content-derived.", "source": "find_bar.rs:117–122"},
     {"id": "R16", "group": "radii", "label": "Find Previous / Next / Close hover", "native": "Requested16; rx11 / ry16 at22×38", "proposal": "Keep for now; any new shape needs a focused visual decision", "geometry": {"type": "radius", "selector": ".find-bar button", "scene": "find"}, "note": "All three native actions use the shared ClickView fill. HTML buttons have no rounded hover surface. This is not the12pt exterior glass.", "source": "find_bar.rs:155–177; chrome_view.rs:43–53"},
-    {"id": "R17", "group": "radii", "label": "ClickView keyboard focus ring", "native": "Tab16; other controls request14; inset2; stroke2", "proposal": "Keep per-control focus shapes", "geometry": {"type": "info", "selector": "#win", "text": "Tab outline2, offset−3 on18pt host; other CSS outlines follow their host"}, "note": "The focus path uses the instance corner radius minus2. Tabs use16; all other ClickViews retain14 before per-axis bounds clipping. Frames, hit tests and focus actions are unchanged.", "source": "chrome_view.rs:54–61; sidebar_panel.rs:mount; tab_bar.rs:TabBar::update; quota_panel.rs:392–408; find_bar.rs:163–177"},
+    {"id": "R17", "group": "radii", "label": "ClickView keyboard focus ring", "native": "Tab16; other controls request14; inset2; stroke2", "proposal": "Keep per-control focus shapes", "geometry": {"type": "info", "selector": "#win", "text": "Tab outline2, offset−3 on18pt host; other CSS outlines follow their host"}, "note": "The focus path uses the instance corner radius minus2. Tabs use16; all other ClickViews retain14 before per-axis bounds clipping. Frames, hit tests and focus actions are unchanged.", "source": "chrome_view.rs:54–61; sidebar_panel.rs:mount; tab_bar.rs:TabBar::update; find_bar.rs:163–177"},
     {"id": "R18", "group": "radii", "label": "Terminal area / pane / split surfaces", "native": "0 independent corner radius", "proposal": "Keep0", "geometry": {"type": "radius", "selector": ".pane", "scene": "workspace"}, "note": "No rounded terminal cards. Panes and split containers rely on the outer window clip; split dividers have no rounded surface.", "source": "surface.rs; split.rs; docs/DESIGN.md:66"},
     {"id": "R19", "group": "radii", "label": "Native search-field bezel", "native": "AppKit owns the shape", "proposal": "Keep NSSearchField", "geometry": {"type": "radius", "selector": ".find-bar input", "scene": "find"}, "note": "Combe creates NSSearchField without setting its corner radius. HTML input6 is an illustrative browser control.", "source": "find_bar.rs:128–140"},
     {"id": "R20", "group": "radii", "label": "Traffic lights", "native": "AppKit owns the shape", "proposal": "Keep system controls", "geometry": {"type": "radius", "selector": ".traffic i"}, "note": "The HTML12×12 circle resolves to radius6. It is not a fixed Combe system-button radius.", "source": "window.rs:layout_chrome"},
@@ -163,7 +140,6 @@
   function visible(element) {
     if (!element.getClientRects().length || element.closest('[hidden]')) return false;
     if (element.closest('#catalog') && mode === 'closed') return false;
-    if (element.closest('#quota-details') && !quota.classList.contains('open')) return false;
     return true;
   }
 
@@ -201,11 +177,6 @@
       ]};
     }
     if (['W03','E04','S22'].includes(metric.id) && mode !== 'pinned') return null;
-    if (metric.id === 'P04') {
-      if (!document.querySelector('.status-line').hidden) return null;
-      const a = rect(document.querySelector('.term')), b = rect(win);
-      return {segments:[segment('',a,b,'B','B')],boxes:[]};
-    }
     if (g.type === 'info') {
       const element = resolve(g.selector);
       const values = {W07: 'Window34 / sidebar18', S21: 'Separator0.5; focus inset3 / width2', E07: 'Not simulated', E08: '13 / line-height16', P01: 'Grid gap0', A01: 'Dialog padding24; actions gap8 / top20', A02: 'Toast placeholder', A03: '12px traffic circles'};
@@ -243,23 +214,8 @@
       const vertical = document.querySelector('.term').classList.contains('down');
       return {segments: [segment('', a, b, vertical ? 'B' : 'R', vertical ? 'T' : 'L')], boxes: [a, b]};
     }
-    if (g.type === 'textGap' || g.type === 'css') {
-      const parent = resolve(g.selector || '.quota-trigger > span');
-      if (!parent) return null;
-      const text = [...parent.childNodes].find(node => node.nodeType === Node.TEXT_NODE);
-      const value = parent.querySelector('b');
-      if (!text || !value) return null;
-      const range = document.createRange();
-      range.selectNodeContents(text);
-      const origin = win.getBoundingClientRect(), scale = origin.width / 1200;
-      const bounds = range.getBoundingClientRect();
-      const a = {L: (bounds.left - origin.left) / scale, R: (bounds.right - origin.left) / scale, T: (bounds.top - origin.top) / scale, B: (bounds.bottom - origin.top) / scale};
-      const result = segment('', a, rect(value), 'R', 'L');
-      if (g.type === 'css') result.value = parseFloat(getComputedStyle(parent)[g.property]);
-      return {segments: [result], boxes: []};
-    }
     const first = metric.id === 'E06' ? [...document.querySelectorAll('.pane')].filter(visible).sort((a,b) => rect(b).B - rect(a).B)[0] : resolve(g.a), last = resolve(g.b);
-    if (!first || !last || (metric.id === 'Q09' && first === last)) return null;
+    if (!first || !last) return null;
     const a = rect(first, g.type === 'contentGap' && g.contentA);
     const b = rect(last, g.type === 'contentGap' && !g.contentA);
     return {segments: [segment('', a, b, g.ae, g.be)], boxes: []};
@@ -325,14 +281,7 @@
       component.dispatchEvent(new Event('change'));
     }
     if (metric.geometry.catalog && mode === 'closed') setMode('pinned');
-    if (metric.geometry.quota) setQuotaOpen(true);
     if (metric.group === 'sidebar' && mode === 'closed') setMode('pinned');
-    if (metric.group === 'quota' && metric.id >= 'Q10') setQuotaOpen(true);
-    if (metric.id === 'P04') {
-      const component = document.getElementById('component');
-      component.value = 'none';
-      renderTabs();
-    }
     if (metric.group === 'find') {
       const component = document.getElementById('component');
       if (component.value !== 'find') { component.value = 'find'; renderTabs(); }
@@ -387,7 +336,7 @@
     const active = metrics.find(m => m.id === selected);
     document.getElementById('spacing-active').textContent = active ? active.id + ' · Native: ' + valueText(active.native) + ' pt | Prototype: ' + measurementText(measured.get(active.id)) + ' px | Proposed: ' + active.proposal : 'Overview. Select a measurement for its exact native and prototype values.';
     for (const row of table.rows) row.querySelector('.spacing-value').textContent = measurementText(measured.get(row.dataset.metric));
-    const overview = new Set(['W01','W02','H11','T03','S03','E01','Q12','F01']);
+    const overview = new Set(['W01','W02','H11','T03','S03','E01','F01']);
     const plotted = metrics.filter(m => selected ? m.id === selected : area.value === 'all' ? overview.has(m.id) : m.group === area.value);
     const occupied = [];
     for (const metric of plotted) draw(metric, measured.get(metric.id), occupied);
@@ -409,10 +358,9 @@
     } else if (frame) { cancelAnimationFrame(frame); frame = 0; }
   });
   area.addEventListener('change', () => {
-    const defaults = {window:'W04',header:'H05',tabs:'T05',sidebar:'S03',terminal:'E01',quota:'Q12',find:'F01',system:'A01',radii:'R02',all:''};
+    const defaults = {window:'W04',header:'H05',tabs:'T05',sidebar:'S03',terminal:'E01',find:'F01',system:'A01',radii:'R02',all:''};
     selected = defaults[area.value];
     if (area.value === 'sidebar') setMode('pinned');
-    if (area.value === 'quota') setQuotaOpen(true);
     if (area.value === 'find') reveal(metrics.find(m => m.id === 'F01'));
     selection.textContent = 'Select an ID to isolate its edges. Shared component definitions apply to every repeated instance.';
     renderTable();

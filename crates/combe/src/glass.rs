@@ -42,7 +42,6 @@ pub(crate) fn color((light, dark): (u32, u32)) -> Retained<NSColor> {
 pub(crate) struct GlassTintIvars {
     radius: f64,
     expanded: Cell<bool>,
-    quota: Cell<bool>,
     tab: Cell<bool>,
 }
 
@@ -67,12 +66,12 @@ define_class!(
         fn draw_rect(&self, dirty: NSRect) {
             let _: () = unsafe { msg_send![super(self), drawRect: dirty] };
             let expanded = self.ivars().expanded.get();
-            let palette = match (self.ivars().quota.get(), expanded) {
-                _ if self.ivars().tab.get() => habits::GLASS_TAB,
-                (false, false) => habits::GLASS_CONTROL,
-                (false, true) => habits::GLASS_PANEL,
-                (true, false) => habits::GLASS_QUOTA,
-                (true, true) => habits::GLASS_QUOTA_PANEL,
+            let palette = if self.ivars().tab.get() {
+                habits::GLASS_TAB
+            } else if expanded {
+                habits::GLASS_PANEL
+            } else {
+                habits::GLASS_CONTROL
             };
             let dark = is_dark(&self.effectiveAppearance());
             let colors = palette.map(|pair| rgba(if dark { pair.1 } else { pair.0 }));
@@ -82,7 +81,7 @@ define_class!(
             colors[0].setFill();
             path.fill();
             let stops = NSArray::from_slice(&[&*colors[1], &*colors[2], &*colors[3]]);
-            let locations = [0.0, if expanded && !self.ivars().quota.get() { 0.44 } else { 0.48 }, 1.0];
+            let locations = [0.0, if expanded { 0.44 } else { 0.48 }, 1.0];
             if let Some(gradient) = unsafe { NSGradient::initWithColors_atLocations_colorSpace(
                 NSGradient::alloc(), &stops, locations.as_ptr(), &NSColorSpace::sRGBColorSpace(),
             ) } {
@@ -118,11 +117,6 @@ impl GlassView {
         }
     }
 
-    pub(crate) fn set_quota(&self) {
-        self.ivars().ivars().quota.set(true);
-        self.ivars().setNeedsDisplay(true);
-    }
-
     pub(crate) fn set_tab(&self) {
         self.ivars().ivars().tab.set(true);
         self.ivars().setNeedsDisplay(true);
@@ -133,7 +127,6 @@ pub(crate) fn glass(mtm: MainThreadMarker, frame: NSRect, radius: f64) -> Retain
     let tint = GlassTint::alloc(mtm).set_ivars(GlassTintIvars {
         radius,
         expanded: Cell::new(false),
-        quota: Cell::new(false),
         tab: Cell::new(false),
     });
     let tint: Retained<GlassTint> = unsafe {

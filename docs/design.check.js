@@ -109,95 +109,6 @@ export default async function checkCatalog() {
   return { passed: results.length, results, animationFrames: samples.length };
 }
 
-export async function checkQuota() {
-  const quota = document.querySelector('#quota');
-  const trigger = document.querySelector('#quota-trigger');
-  const details = document.querySelector('#quota-details');
-  const pin = document.querySelector('#pin');
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const pointer = (element, type) => element.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', bubbles: type === 'pointerdown' }));
-  const results = [];
-  const assert = (condition, name) => { if (!condition) throw new Error(name); results.push(name); };
-  const open = () => trigger.getAttribute('aria-expanded') === 'true';
-  if (pin.getAttribute('aria-pressed') === 'true') pin.click();
-  pointer(document.body, 'pointerdown');
-  await wait(450);
-  const origin = quota.getBoundingClientRect();
-  const chipOrigin = trigger.getBoundingClientRect();
-  const frames = [];
-  pointer(quota, 'pointerenter');
-  await new Promise(resolve => {
-    const start = performance.now();
-    function frame() {
-      const panel = quota.getBoundingClientRect();
-      const chip = trigger.getBoundingClientRect();
-      frames.push({ left: panel.left, top: panel.top, bottom: panel.bottom, chipLeft: chip.left, chipTop: chip.top });
-      if (performance.now() - start < 550) requestAnimationFrame(frame);
-      else resolve();
-    }
-    requestAnimationFrame(frame);
-  });
-  assert(open() && !details.inert, 'Hover reveals accessible quota details');
-  assert(frames.every(r => Math.abs(r.left - origin.left) < .5 && Math.abs(r.bottom - origin.bottom) < .5), 'Quota panel keeps its bottom-left anchor throughout expansion');
-  assert(frames.at(-1).top < origin.top && frames.some(r => r.top < origin.top - 1 && r.top > frames.at(-1).top + 1), 'Quota expands upward through intermediate frames');
-  assert(frames.every(r => Math.abs(r.chipLeft - chipOrigin.left) < .5 && Math.abs(r.chipTop - chipOrigin.top) < .5), 'Summary stays in place while details expand');
-  pointer(details, 'pointerdown');
-  assert(open(), 'Interacting inside details keeps the panel open');
-  pointer(quota, 'pointerleave');
-  await wait(70);
-  pointer(quota, 'pointerenter');
-  await wait(220);
-  assert(open(), 'Returning during the exit delay preserves the panel');
-  pointer(quota, 'pointerleave');
-  await wait(300);
-  assert(!open() && details.inert, 'Leaving hides details and removes them from focus');
-  pin.click();
-  await wait(450);
-  pointer(quota, 'pointerenter');
-  await wait(550);
-  assert(quota.getBoundingClientRect().left > document.querySelector('.platter').getBoundingClientRect().right, 'Expanded quota remains outside the pinned sidebar');
-  trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
-  assert(open() && document.activeElement === details, 'Arrow Up opens and focuses quota details');
-  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  assert(!open() && document.activeElement === trigger && pin.getAttribute('aria-pressed') === 'true', 'Escape returns focus without unpinning the sidebar');
-  pointer(quota, 'pointerenter');
-  pointer(document.body, 'pointerdown');
-  assert(!open(), 'Outside press dismisses quota details');
-  trigger.dispatchEvent(new PointerEvent('click', { pointerType: 'touch', detail: 1 }));
-  assert(open(), 'Touch opens quota details');
-  trigger.dispatchEvent(new PointerEvent('click', { pointerType: 'touch', detail: 1 }));
-  assert(!open(), 'Second touch closes quota details');
-  const component = document.querySelector('#component');
-  const originalComponent = component.value;
-  try {
-    for (const scene of ['claude', 'workspace']) {
-      component.value = scene;
-      component.dispatchEvent(new Event('change'));
-      trigger.click();
-      await wait(550);
-      const panel = details.getBoundingClientRect();
-      const rows = [...details.querySelectorAll('.quota-row')].filter(row => row.getClientRects().length);
-      assert(rows.every(row => {
-        const rect = row.getBoundingClientRect();
-        return rect.left >= panel.left && rect.right <= panel.right && rect.top >= panel.top && rect.bottom < panel.bottom;
-      }), `${scene}: every quota row fits inside the expanded panel`);
-      assert(rows.every(row => [...row.children].every(cell => cell.scrollWidth <= cell.clientWidth)), `${scene}: quota values and reset labels remain visible`);
-      const chip = trigger.getBoundingClientRect();
-      assert([...trigger.children].filter(span => span.getClientRects().length).every(span => {
-        const rect = span.getBoundingClientRect();
-        return rect.left > chip.left && rect.right < chip.right;
-      }), `${scene}: summary content fits its clickable area`);
-      trigger.click();
-      await wait(400);
-    }
-  } finally {
-    component.value = originalComponent;
-    component.dispatchEvent(new Event('change'));
-  }
-  pin.click();
-  return { passed: results.length, results, animationFrames: frames.length };
-}
-
 export async function checkShortcuts() {
   expandRepos();
   const win = document.querySelector('#win');
@@ -254,7 +165,6 @@ export async function checkHoverIntent() {
   const pin = document.querySelector('#pin');
   const hot = document.querySelector('#hot');
   const trigger = document.querySelector('#trigger');
-  const quota = document.querySelector('#quota');
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const pointer = (element, type, buttons = 0) => element.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', buttons, bubbles: type === 'pointerdown' }));
   const key = (element, value, options = {}) => element.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, ...options }));
@@ -267,8 +177,7 @@ export async function checkHoverIntent() {
   if (pin.getAttribute('aria-pressed') === 'true') pin.click();
   pointer(document.body, 'pointerdown');
   for (const [name, panel, hover, button, arrow] of [
-    ['Sidebar', hot, trigger, trigger, 'ArrowDown'],
-    ['Quota', quota, quota, document.querySelector('#quota-trigger'), 'ArrowUp']
+    ['Sidebar', hot, trigger, trigger, 'ArrowDown']
   ]) {
     const open = () => button.getAttribute('aria-expanded') === 'true';
     pointer(hover, 'pointerenter');
@@ -381,10 +290,6 @@ export async function checkAppearanceAndComponents() {
   assert(document.querySelector('#close-confirm').open, 'Close confirmation is a native modal dialog in the reference');
   document.querySelector('#close-confirm button[value="cancel"]').click();
   assert(!document.querySelector('#close-confirm').open, 'Cancelling confirmation retains the workspace');
-  change(component, 'claude');
-  assert(getComputedStyle(document.querySelector('.quota-provider:last-child')).display === 'none', 'One-provider component removes the missing provider');
-  change(component, 'none');
-  assert(document.querySelector('.status-line').hidden, 'Missing quota removes the status row');
   change(component, 'workspace');
   const tabs = document.querySelectorAll('.tab').length;
   document.querySelector('.newtab').click();
@@ -414,7 +319,7 @@ export async function checkSpacing() {
   const measure = id => combeSpacing.measure(combeSpacing.metrics.find(metric => metric.id === id));
   const geometry = () => {
     const origin = $('#win').getBoundingClientRect();
-    return ['.platter','#trigger','#add','#pin','.tabs','.term','.status-line'].map(selector => {
+    return ['.platter','#trigger','#add','#pin','.tabs','.term'].map(selector => {
       const box = $(selector).getBoundingClientRect();
       return [box.x - origin.x, box.y - origin.y, box.width, box.height];
     });
@@ -458,16 +363,13 @@ export async function checkSpacing() {
     change('#component', 'zoom');
     await wait();
     assert(measure('P02') === null && measure('P03') === null, 'Single visible pane has no adjacent-pane measurement');
-    change('#spacing-area', 'quota');
+    change('#spacing-area', 'window');
+    change('#spacing-metric', 'W04');
     await wait();
-    assert(measure('Q12') !== null && $('#quota-trigger').getAttribute('aria-expanded') === 'true', 'Quota inspection reveals the measured details');
+    assert(measure('W04').segments.find(segment => segment.key === 'B').value === 12 && measure('E06').segments[0].value === 20, 'Terminal area keeps a 12px bottom inset and 20px bottom text clearance');
     change('#spacing-area', 'find');
     await wait();
     assert(measure('F01') !== null, 'Find inspection reveals the measured search bar');
-    change('#spacing-area', 'all');
-    change('#spacing-metric', 'P04');
-    await wait();
-    assert(measure('P04') !== null && measure('Q01') === null, 'No-quota inspection removes quota measurements');
     assert(combeSpacing.metrics.every(metric => {
       const result = combeSpacing.measure(metric);
       return !result || result.segments.every(segment => Number.isFinite(segment.value));

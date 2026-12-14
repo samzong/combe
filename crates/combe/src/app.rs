@@ -1,6 +1,6 @@
 use crate::entry::{self, Entry};
 use crate::telemetry::{self, Outcome, Source};
-use crate::{ghostty, quota_panel, sidebar, sidebar_panel, window};
+use crate::{ghostty, sidebar, sidebar_panel, window};
 use combe_catalog::home_dir;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObject, NSObjectProtocol, ProtocolObject};
@@ -59,7 +59,6 @@ define_class!(
             window::study("app.activate", Source::App).emit();
             window::refresh_attention();
             sidebar_panel::refresh();
-            quota_panel::refresh();
         }
 
         #[unsafe(method(applicationDidResignActive:))]

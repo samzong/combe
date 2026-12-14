@@ -2,20 +2,20 @@
 
 Use the IDs in this inventory to review spacing and request exact changes. It covers Combe-owned adjacent component boundaries, internal padding, text frames, icons, hit targets, split panes, zero gaps, and state-dependent free space. Repeated rows and tabs share one definition. Native system-control internals are identified as system-owned where Combe declares no numeric value.
 
-**Current spacing:** terminals use 8 pt base padding; header text uses a 12 pt leading inset; Add–Pin and Pin–glass gaps are 4 pt. The quota summary has no offset from the terminal area and 8 pt horizontal text insets. Quota details use 16/16/12/16 pt padding, 8 pt column and heading gaps, and 30 pt rows. These values are implemented in the native app and prototype.
+**Current spacing:** terminals use 8 pt base padding; header text uses a 12 pt leading inset; Add–Pin and Pin–glass gaps are 4 pt. These values are implemented in the native app and prototype.
 
 ## Read the values
 
 - Native values come from the current working tree based on `d5251d0`, inspected on 2026-09-10. They are declared or derived AppKit points, not a live native-view inspector.
 - The normal-window baseline is 1200 × 780 pt root content, sidebar 300 pt, with tabs at the start of their scroll range. `W`/`H` are root dimensions; `G` is actual sidebar glass height. Closed `G=36`; transient `G=36 + capped catalog height`; pinned `G=H−24`. Full screen changes the traffic-light reservation. Narrow headers clamp label frames.
-- Prototype values are a browser snapshot at 1200 × 760 unscaled CSS px, pinned sidebar, `gmc / main`, two panes, Find visible, and quota details open. P04 uses the No quota scene. The interactive inspector recalculates prototype values as the scene changes.
+- Prototype values are a browser snapshot at 1200 × 760 unscaled CSS px, pinned sidebar, `gmc / main`, two panes, and Find visible. The interactive inspector recalculates prototype values as the scene changes.
 - `T/R/B/L` mean top/right/bottom/left; `X/Y` mean width/height. Zero means touching boxes or no additional padding. Negative means overlap or a box extending outside its parent. Flexible remaining space is not a spacing token.
 - Text means its layout frame, not glyph ink. Native labels often fill an allocated frame while the HTML uses a short intrinsic-width span. Their trailing distances can differ without a corresponding padding difference. System SF Symbol ink and AppKit control internals are not assigned invented values.
 - Native points and unscaled CSS pixels are comparable design units here, but physical screenshot pixels also depend on backing scale. Ghostty adds grid remainders after its explicit padding; a visible text edge need not be exactly 8 pt.
 
 ## Inspect and request a change
 
-Open [design.html](design.html), enable **Show spacing**, select **Area**, then **Measure**. The canvas isolates that ID; the table retains every relationship in the area. **Sidebar** changes the scene. Quota and Find inspection reveal their components. **Area overview** combines that area's marks; single-ID inspection is clearer for the header. Disable Show spacing to restore the unobstructed preview.
+Open [design.html](design.html), enable **Show spacing**, select **Area**, then **Measure**. The canvas isolates that ID; the table retains every relationship in the area. **Sidebar** changes the scene. Find inspection reveals its component. **Area overview** combines that area's marks; single-ID inspection is clearer for the header. Disable Show spacing to restore the unobstructed preview.
 
 Use `ID + edge + target value + scope`, for example:
 
@@ -25,7 +25,7 @@ H11: gap = 4 pt, all sidebar states.
 H18: R = 4 pt, all sidebar states; keep its 28 × 28 target.
 ```
 
-Review connected changes together. H04–H20 describe the same header allocation; S03/S05/S13 share list padding; E01/Q02/Q05 jointly determine terminal and quota text alignment. Do not sum multiple IDs that name the same distance.
+Review connected changes together. H04–H20 describe the same header allocation, and S03/S05/S13 share list padding. Do not sum multiple IDs that name the same distance.
 
 ## Spacing decisions
 
@@ -36,8 +36,6 @@ Use **0 / 4 / 8 / 12 / 16 pt** where it serves the layout. Keep the sidebar's 2 
 | Terminal | Keep 8 pt on every side and the 12 pt exterior layout | Preserve Ghostty grid balance, font and pane geometry. |
 | Header | Text left inset 12; retain trigger width 162 at sidebar width 300 and its 2 pt gap to Add | H05 adds 2 pt of text space without shrinking the trigger. H11 and H18 remain 4. |
 | Sidebar | Keep horizontal padding 6, row height 34, row gap 2 and existing marker positions | Preserve row hit areas and long-name capacity. |
-| Quota summary | Left offset 0; horizontal text insets 8; width measured text +16 | Text capacity is unchanged. The chip hit target is 12 pt narrower; hover, click and keyboard activation require verification. Keep the existing font-space separators. |
-| Quota details | Padding 16/16/12/16; gaps 8; columns 50/132/74; rows 30; provider gap 16 | Height is 28 + sum(26 + row count ×30) +16 between providers, so the final row retains bottom clearance. |
 | Find | Keep the existing native layout | Preserve input width and full-height action targets. |
 
 The native header allocation is 72 +162 +2 +28 +4 +28 +4 =300 pt. Prototype H09 remains 0; its trigger is 2 px wider. Prototype/native parity differences elsewhere remain explicitly recorded below and do not authorize changing the native controls.
@@ -51,7 +49,7 @@ The native header allocation is 72 +162 +2 +28 +4 +28 +4 =300 pt. Prototype H09 
 | W01 | Glass → window edges | T 12 / R window − sidebar − 12 / B 12 pinned; flexible otherwise / L 12 open; 84 closed | T 12 / R 888 / B 12 / L 12 | Keep outer 12; keep closed left 84 |
 | W02 | Glass → first tab | 12 | 12 | 12 |
 | W03 | Glass → terminal area, pinned | 12 | 12 | 12 |
-| W04 | Terminal area → window edges | T 60 / R 12 / B 40 with quota; 12 without / L sidebar + 24 pinned; 12 otherwise | T 60 / R 12 / B 40 / L 324 | Keep outer layout |
+| W04 | Terminal area → window edges | T 60 / R 12 / B 12 / L sidebar + 24 pinned; 12 otherwise | T 60 / R 12 / B 12 / L 324 | Keep outer layout |
 | W05 | Tab row allocation → terminal area | 0 | 0 | 0 |
 | W06 | Window content size | X 1200 default / Y 780 default | X 1200 / Y 760 | Use 1200 × 780 for parity |
 | W07 | Window and sidebar corner radii | 34 window / 18 sidebar; fullscreen 0 window | Window34 / sidebar18 | Keep |
@@ -203,14 +201,13 @@ Definition notes and source:
 | E03 | Tab bottom → first text line box | 20 + grid remainder | 20 | 20 + grid remainder |
 | E04 | Pinned glass right → text area left | 20 + grid remainder | 20 | 20 + grid remainder |
 | E05 | Last pane text area → window right | 20 + grid remainder | 20 | 20 + grid remainder |
-| E06 | Text area bottom → window bottom | 48 with quota; 20 without; plus grid remainder | 48 | 48 with quota; 20 without, plus remainder |
+| E06 | Text area bottom → window bottom | 20 + grid remainder | 20 | 20 + grid remainder |
 | E07 | Ghostty grid balance | Enabled; full cells plus distributed pixel remainder | Not simulated | Keep enabled |
 | E08 | Terminal font and line height | 13pt compiled default; cell metrics owned by Ghostty/CoreText | 13 / line-height16 | Keep13pt; label prototype line-height as illustrative |
-| E09 | Terminal area size | X W − sidebar − 36 pinned; W − 24 otherwise / Y H − 100 with quota; H − 72 without | X 864 / Y 660 | Keep surface size; recover space inside |
+| E09 | Terminal area size | X W − sidebar − 36 pinned; W − 24 otherwise / Y H − 72 | X 864 / Y 688 | Keep surface size |
 | P01 | Tab root / split container → surface | 0 extra padding on every side | Grid gap0 | 0 |
 | P02 | Pane → adjacent pane | 0 extra gap; AppKit Thin divider | 0 | Keep0; retain native Thin |
 | P03 | Text area → text area across split | 16 + Thin divider + grid remainders | 16.5 | 16 + Thin + remainders |
-| P04 | No quota: surface → window bottom | 12 | 0 | Keep12; align prototype |
 
 Definition notes and source:
 
@@ -219,62 +216,13 @@ Definition notes and source:
 - **E03** — Includes the12pt gap below the tab plus8pt surface padding. Glyph ink sits inside a line box. [tab_bar.rs:TabBar::update; habits.rs:35–37](../crates/combe/src/tab_bar.rs), [habits.rs:35–37](../crates/combe/src/habits.rs#L35).
 - **E04** — 12pt outer gap plus8pt inner padding. In transient mode the glass overlays the terminal. [window.rs:layout_chrome; habits.rs:35–37](../crates/combe/src/window.rs), [habits.rs:35–37](../crates/combe/src/habits.rs#L35).
 - **E05** — 12pt outer gap plus the final pane's8pt inner padding. [window.rs:layout_chrome; habits.rs:35–37](../crates/combe/src/window.rs), [habits.rs:35–37](../crates/combe/src/habits.rs#L35).
-- **E06** — 40pt status allocation plus8pt padding. Without quota, native still reserves12pt outside the surface. Measures the bottommost visible pane in either split direction. [window.rs:layout_chrome; habits.rs:35–37](../crates/combe/src/window.rs), [habits.rs:35–37](../crates/combe/src/habits.rs#L35).
+- **E06** — 12pt outer bottom inset plus 8pt surface padding. Measures the bottommost visible pane in either split direction. [window.rs:layout_chrome; habits.rs:35–37](../crates/combe/src/window.rs), [habits.rs:35–37](../crates/combe/src/habits.rs#L35).
 - **E07** — 8pt is the explicit base, not a promise that each visible edge is exactly8pt. Prototype does not simulate grid balancing. [vendor/ghostty/src/renderer/size.zig:49–83,279–301](../vendor/ghostty/src/renderer/size.zig#L49).
 - **E08** — Prototype13px/16px differs from the native grid. Padding recommendations do not change font or line height. [habits.rs:6–9](../crates/combe/src/habits.rs#L6), [vendor/ghostty/src/font/metrics.zig:265–283](../vendor/ghostty/src/font/metrics.zig#L265).
-- **E09** — At1200 ×780, sidebar300 and quota:864 ×680. The prototype is20px shorter because its window is760px. W/H refer to the root content view, excluding system decoration. [window.rs:layout_chrome](../crates/combe/src/window.rs).
+- **E09** — At 1200 × 780 and sidebar 300: 864 × 708. The prototype is 20px shorter because its window is 760px. W/H refer to the root content view, excluding system decoration. [window.rs:layout_chrome](../crates/combe/src/window.rs).
 - **P01** — Surface padding E01 remains separate. Split, zoom and survivor promotion do not add another outer wrapper. [split.rs:32,56,74,114](../crates/combe/src/split.rs#L32).
 - **P02** — Prototype divider is a0.5px inside border. Native divider thickness is system-owned; no fixed thickness is declared. [split.rs:77](../crates/combe/src/split.rs#L77).
 - **P03** — Each pane contributes its own8pt padding. The equivalent vertical split follows the same rule. [habits.rs:35–37](../crates/combe/src/habits.rs#L35), [split.rs:77](../crates/combe/src/split.rs#L77).
-- **P04** — In the current No quota snapshot scene, the prototype leaves0 outside the surface. This is a recorded mismatch, not an applied change. [window.rs:layout_chrome](../crates/combe/src/window.rs).
-
-### Quota
-
-| ID | Relationship | Native · pt | Prototype snapshot · px | Proposed · pt |
-| --- | --- | --- | --- | --- |
-| Q01 | Quota chip → window bottom | B 12 | B 12 | 12 |
-| Q02 | Terminal surface left → quota left | 0 | 0 | Keep 0 |
-| Q03 | Terminal surface bottom → closed chip top | 0 | 0 | 0 |
-| Q04 | Quota chip size | X measured summary text + 16 / Y 28 | X 176 / Y 28 | Keep X measured summary text + 16 / Y 28 |
-| Q05 | Summary horizontal padding | R 8 / L 8 | R 8 / L 8 | Keep R 8 / L 8 |
-| Q06 | Summary text line → chip top / bottom | T 5 / B 5 | T 5.6 / B 5.6 | Keep18pt line → 5pt top/bottom |
-| Q07 | Provider name → percentage | 2 font spaces | 6 | Keep 2 font spaces |
-| Q08 | Provider name → percentage gap | 2 font spaces | 6 | Keep 2 font spaces |
-| Q09 | Provider block → next provider block | 3 font spaces | 18 | Keep 3 font spaces |
-| Q10 | Expanded summary → glass right | 304 − content-derived chip width | 128 | Keep flexible |
-| Q11 | Details → summary seam | 0 | 0 | 0 |
-| Q12 | Details padding | T 16 / R 16 / B 12 / L 16 | T 16 / R 16 / B 12 / L 16 | Keep T 16 / R 16 / B 12 / L 16 |
-| Q13 | Window column → remaining column | 8 | 8 | Keep 8 |
-| Q14 | Remaining column → reset column | 8 | 8 | Keep 8 |
-| Q15 | Quota data row size | X 272 inner width / Y 30 | X 272 / Y 30 | Keep X 272 inner width / Y 30 |
-| Q16 | Quota row text → row top / bottom | T 6 / B 6 | T 6.6 / B 6.6 | Keep18pt line → 6pt top/bottom |
-| Q17 | Quota row → next row | 0 | 0 | 0 |
-| Q18 | Provider heading → first row box | 8 | 8 | Keep 8 |
-| Q19 | Provider group → next heading | 16 | 16 | 16 |
-| Q20 | Quota corners / expansion sizing | 14 radius closed and expanded; detail width304 | See note; different control structure | Keep |
-
-Definition notes and source:
-
-- **Q01** — The chip shares the window bottom inset. [quota_panel.rs:100–122](../crates/combe/src/quota_panel.rs#L100).
-- **Q02** — Summary text starts8pt from the terminal area edge, matching its base text inset. Ghostty grid balance can add remainder inside each pane. [quota_panel.rs:109](../crates/combe/src/quota_panel.rs#L109).
-- **Q03** — 28pt chip +12pt bottom inset uses40pt. Expansion covers the terminal without increasing the reserve. [quota_panel.rs:21–24,499–511](../crates/combe/src/quota_panel.rs#L21).
-- **Q04** — Prototype fixes width176 for two providers or92 for one. Native width is content-derived. Horizontal text space is preserved; the summary hit target is12pt narrower. [quota_panel.rs:381–397](../crates/combe/src/quota_panel.rs#L381).
-- **Q05** — CSS top/bottom padding0 is not the vertical text gap. Q06 measures the line box separately. [quota_panel.rs:381–397](../crates/combe/src/quota_panel.rs#L381), [chrome_view.rs:194–202](../crates/combe/src/chrome_view.rs#L194).
-- **Q06** — Prototype line box is16.8px, giving5.6px above/below. Native line frame is18pt. [chrome_view.rs:194–202](../crates/combe/src/chrome_view.rs#L194).
-- **Q07** — Rendered prototype text-box gap; Q08 shows the declared CSS gap. Native uses2 spaces inside a single string. [quota.rs:145](../crates/combe/src/quota.rs#L145).
-- **Q08** — Native does not define6pt. HTML explicitly defines6px. Measure a name/number pair, not the whole string. [quota.rs:145](../crates/combe/src/quota.rs#L145).
-- **Q09** — Only applicable with two providers. HTML explicitly uses18px. Native uses3 spaces in a single string. [quota_panel.rs:385](../crates/combe/src/quota_panel.rs#L385).
-- **Q10** — Prototype176px summary leaves128px when expanded. This is free panel space, not summary padding. [quota_panel.rs:499–507](../crates/combe/src/quota_panel.rs#L499).
-- **Q11** — Same glass surface; no separate gap or divider. [quota_panel.rs:547–549](../crates/combe/src/quota_panel.rs#L547).
-- **Q12** — Details height is28 + sum(26 + row count ×30) +16 between providers. This includes all rows and the bottom inset. [quota_panel.rs:540–563](../crates/combe/src/quota_panel.rs#L540).
-- **Q13** — Three native columns are50 /132 /74 wide, with8pt gaps inside272pt. [quota_panel.rs:573–596](../crates/combe/src/quota_panel.rs#L573).
-- **Q14** — Same horizontal gap definition as Q13. [quota_panel.rs:573–596](../crates/combe/src/quota_panel.rs#L573).
-- **Q15** — Row size, not its text padding. Neighbouring row boxes have no gap. [quota_panel.rs:573–602](../crates/combe/src/quota_panel.rs#L573).
-- **Q16** — For the percentage the prototype has a slightly different line height. Native all columns use18pt frames. [quota_panel.rs:573–596](../crates/combe/src/quota_panel.rs#L573).
-- **Q17** — Text-to-text distance adds both row insets:6 +0 +6 =12pt. [quota_panel.rs:602](../crates/combe/src/quota_panel.rs#L602).
-- **Q18** — Native heading18pt; first row text starts6pt farther inside that row. [quota_panel.rs:563–573](../crates/combe/src/quota_panel.rs#L563).
-- **Q19** — Last row text-to-heading distance is22pt, including6pt row bottom inset. [quota_panel.rs:604](../crates/combe/src/quota_panel.rs#L604).
-- **Q20** — Same background and corner radius in both states. These are geometry values, not spacing. [quota_panel.rs:23–24,69,499–507](../crates/combe/src/quota_panel.rs#L23).
 
 ### Find bar
 
@@ -324,4 +272,4 @@ Definition notes and source:
 
 ## Verification
 
-The browser check `checkSpacing()` in [design.check.js](design.check.js) exercises the toggle, unchanged app geometry, non-intercepting overlay, zero gaps, unscaled measurements, sidebar states, horizontal/vertical and single-pane applicability, quota visibility and Find visibility. Run it with the other prototype checks documented in [DESIGN.md](DESIGN.md#gui-acceptance). Visually inspect both appearances. The current native changes pass `make check`; all 113 prototype assertions pass, including summary fit and details containment with one or two providers. The owner verified native sidebar and long-name behavior, quota hover/click/keyboard interaction and final-row visibility, light/dark appearance, splits, zoom and search.
+The browser check `checkSpacing()` in [design.check.js](design.check.js) exercises the toggle, unchanged app geometry, non-intercepting overlay, zero gaps, unscaled measurements, sidebar states, horizontal/vertical and single-pane applicability, and Find visibility. Run it with the other prototype checks documented in [DESIGN.md](DESIGN.md#gui-acceptance). Visually inspect both appearances. The current native changes pass `make check` and all 90 prototype assertions. The owner verified native sidebar and long-name behavior, light/dark appearance, splits, zoom, and search.

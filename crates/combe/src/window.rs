@@ -25,7 +25,6 @@ use crate::ghostty;
 use crate::habits;
 use crate::menu;
 use crate::overview::Session;
-use crate::quota_panel;
 use crate::split;
 use crate::surface::SurfaceView;
 use crate::tab_bar::TabBar;
@@ -82,9 +81,8 @@ define_class!(
         fn send_event(&self, event: &NSEvent) {
             telemetry::touch();
             if handle_overview_event(event) { return; }
-            let quota = quota_panel::handle_event(event);
             let sidebar = sidebar_panel::handle_event(event);
-            if !quota && !sidebar { let _: () = unsafe { msg_send![super(self), sendEvent: event] }; }
+            if !sidebar { let _: () = unsafe { msg_send![super(self), sendEvent: event] }; }
             sidebar_panel::after_event(event);
         }
     }
@@ -175,22 +173,13 @@ pub(crate) fn open(mtm: MainThreadMarker) {
         || new_current_tab(Source::Button),
     );
 
-    let status_h = quota_panel::mount(
-        mtm,
-        &right,
-        right_frame.size.width,
-        quota_window_live,
-        layout_chrome,
-        focus_active,
-    );
-
     let content = NSView::initWithFrame(
         NSView::alloc(mtm),
         rect(
             0.0,
-            status_h,
+            INSET,
             right_frame.size.width,
-            (right_frame.size.height - TOP_BAR_HEIGHT - status_h).max(0.0),
+            (right_frame.size.height - TOP_BAR_HEIGHT - INSET).max(0.0),
         ),
     );
     content.setAutoresizingMask(FILL);
@@ -265,7 +254,6 @@ pub(crate) fn open(mtm: MainThreadMarker) {
     window.makeKeyAndOrderFront(None);
 
     sidebar_panel::set_repos(sidebar::repos());
-    quota_panel::start();
     if let Some(first) = sidebar_panel::first_row() {
         sidebar_panel::select(&first.0, &first.1, Source::Startup);
     }
@@ -1217,7 +1205,6 @@ pub(crate) fn sync_appearance() {
 
 pub(crate) fn deactivate_chrome() {
     sidebar_panel::deactivate();
-    quota_panel::deactivate();
 }
 
 fn sidebar_changed(animated: bool) {
@@ -1296,12 +1283,11 @@ fn layout_chrome() {
         if let Some(right) = unsafe { state.content.superview() } {
             let right_size = right.frame().size;
             let terminal_inset = if pinned { 0.0 } else { INSET };
-            let status_h = quota_panel::layout(right_size.width, terminal_inset);
             state.content.setFrame(rect(
                 terminal_inset,
-                status_h.max(INSET),
+                INSET,
                 (right_size.width - terminal_inset - INSET).max(0.0),
-                (right_size.height - TOP_BAR_HEIGHT - status_h.max(INSET)).max(0.0),
+                (right_size.height - TOP_BAR_HEIGHT - INSET).max(0.0),
             ));
         }
         if !state
@@ -1377,20 +1363,6 @@ fn close_leaf(view: &SurfaceView) {
         focus_active();
     }
     exited.emit();
-}
-
-fn quota_window_live() -> bool {
-    let Some(mtm) = MainThreadMarker::new() else {
-        return false;
-    };
-    let active = NSApplication::sharedApplication(mtm).isActive();
-    active
-        && STATE.with(|state| {
-            let state = state.borrow();
-            state
-                .as_ref()
-                .is_some_and(|state| state.window.isKeyWindow() && !state.window.isMiniaturized())
-        })
 }
 
 pub(crate) fn is_open() -> bool {

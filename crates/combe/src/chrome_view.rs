@@ -8,9 +8,7 @@ use objc2_app_kit::{
     NSEvent, NSEventType, NSFont, NSImage, NSImageView, NSLineBreakMode, NSTextField,
     NSTrackingArea, NSTrackingAreaOptions, NSView,
 };
-use objc2_foundation::{
-    MainThreadMarker, NSMutableAttributedString, NSPoint, NSRange, NSRect, NSString,
-};
+use objc2_foundation::{MainThreadMarker, NSPoint, NSRect, NSString};
 use std::cell::{Cell, RefCell};
 
 const PILL_RADIUS: f64 = 16.0;
@@ -26,7 +24,6 @@ pub(crate) struct ClickIvars {
     dim_when_idle: Cell<bool>,
     fill_when_idle: Cell<bool>,
     text_color: Cell<(u32, u32)>,
-    warn: RefCell<Vec<(NSRange, Retained<NSColor>)>>,
     hovered: Cell<bool>,
     hover_highlight: Cell<bool>,
     shortcut: Cell<Option<usize>>,
@@ -189,7 +186,6 @@ impl ClickView {
             dim_when_idle: Cell::new(false),
             fill_when_idle: Cell::new(false),
             text_color: Cell::new(habits::CHROME_TEXT),
-            warn: RefCell::new(Vec::new()),
             hovered: Cell::new(false),
             hover_highlight: Cell::new(true),
             shortcut: Cell::new(None),
@@ -326,11 +322,6 @@ impl ClickView {
         self.setNeedsDisplay(true);
     }
 
-    pub(crate) fn set_warn(&self, ranges: Vec<(NSRange, Retained<NSColor>)>) {
-        *self.ivars().warn.borrow_mut() = ranges;
-        self.apply_label_color();
-    }
-
     pub(crate) fn set_text_color(&self, value: (u32, u32)) {
         self.ivars().text_color.set(value);
         self.apply_label_color();
@@ -356,23 +347,6 @@ impl ClickView {
             color(self.ivars().text_color.get())
         };
         label.setTextColor(Some(&color));
-        let ranges = self.ivars().warn.borrow();
-        if !ranges.is_empty() {
-            let text = NSMutableAttributedString::initWithAttributedString(
-                NSMutableAttributedString::alloc(),
-                &label.attributedStringValue(),
-            );
-            for (range, warning) in ranges.iter() {
-                unsafe {
-                    text.addAttribute_value_range(
-                        objc2_app_kit::NSForegroundColorAttributeName,
-                        warning,
-                        *range,
-                    );
-                }
-            }
-            label.setAttributedStringValue(&text);
-        }
     }
 }
 

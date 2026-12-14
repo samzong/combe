@@ -12,8 +12,6 @@ mod menu;
 mod notification;
 mod overview;
 mod pane_overlay;
-mod quota;
-mod quota_panel;
 mod sidebar;
 mod sidebar_panel;
 mod split;

@@ -43,18 +43,6 @@ pub(crate) const GLASS_PANEL: [(u32, u32); 4] = [
     (0xffffff40, 0xffffff03),
     (0xffffff80, 0xffffff0b),
 ];
-pub(crate) const GLASS_QUOTA: [(u32, u32); 4] = [
-    (0xd9dce31a, 0x3b3d411a),
-    (0xffffff70, 0xffffff08),
-    (0xffffff10, 0xffffff00),
-    (0xffffff30, 0xffffff03),
-];
-pub(crate) const GLASS_QUOTA_PANEL: [(u32, u32); 4] = [
-    (0xe1e3e89e, 0x292b2f70),
-    (0xffffffa0, 0xffffff14),
-    (0xffffff30, 0xffffff02),
-    (0xffffff70, 0xffffff07),
-];
 pub(crate) const GLASS_EDGE: (u32, u32) = (0xffffffb0, 0xffffff20);
 pub(crate) const GLASS_PANEL_EDGE: (u32, u32) = (0xffffffb0, 0xffffff2e);
 pub(crate) const GLASS_TAB_EDGE: (u32, u32) = (0x00000014, 0xffffff36);
@@ -99,8 +87,6 @@ pub(crate) const WINDOW_HEIGHT: f64 = 780.0;
 pub(crate) const SIDEBAR_WIDTH: f64 = 300.0;
 pub(crate) const SIDEBAR_VISIBLE: bool = false;
 
-pub(crate) const QUOTA_POLL: Duration = Duration::from_secs(15 * 60);
-pub(crate) const QUOTA_FRESH: Duration = Duration::from_secs(5 * 60);
 pub(crate) const COMMAND_NOTIFY_AFTER: Duration = Duration::from_secs(5);
 pub(crate) const NOTIFICATION_BATCH: Duration = Duration::from_millis(250);
 pub(crate) const NOTIFICATION_INTERVAL: Duration = Duration::from_secs(5);

@@ -6,7 +6,7 @@ This inventory records every Combe-owned rounded surface and path, identifies sy
 
 ## Inspect
 
-Open [design.html](design.html), enable **Show spacing**, select **Corner radii**, then an R ID. The overlay marks one corner's radius and the component outline; the value applies to all four corners. Switching to a list, Find or quota item reveals that scene. Turn Show spacing off to remove the inspector. Native system dialogs are documented without opening them automatically.
+Open [design.html](design.html), enable **Show spacing**, select **Corner radii**, then an R ID. The overlay marks one corner's radius and the component outline; the value applies to all four corners. Switching to a list or Find item reveals that scene. Turn Show spacing off to remove the inspector. Native system dialogs are documented without opening them automatically.
 
 The prototype inspector measures its current uniform circular CSS corners, including percentage circles and oversized-radius limits. It does not inspect native view frames, SF Symbol ink, arbitrary elliptical CSS, or per-corner overrides. Transparent targets may declare a CSS radius without painting a background; their entries say so. R12 measures the shortcut badge's reserved shape even when its opacity is zero.
 
@@ -16,7 +16,7 @@ The prototype inspector measures its current uniform circular CSS corners, inclu
 | --- | --- | --- |
 | Tab title | Glass and hover18; focus16, inset2, stroke2 | The Tab instance overrides the shared ClickView default. Frames and click areas are unchanged. |
 | List rows and repo headings | Native requested16; prototype `radius-row16` | Other ClickViews retain the16pt default and14pt focus path. |
-| Other surfaces | Window34/fullscreen0, sidebar18, quota14, Find12, circles3/9, terminal0 | Sidebar and quota preserve their radii throughout expansion. System controls retain AppKit ownership. |
+| Other surfaces | Window34/fullscreen0, sidebar18, Find12, circles3/9, terminal0 | The sidebar preserves its radius throughout expansion. System controls retain AppKit ownership. |
 
 ## Current values
 
@@ -34,8 +34,6 @@ The prototype inspector measures its current uniform circular CSS corners, inclu
 | R10 | Add / Pin button shape | 14 | CSS 50%; radius14 | Circle, diameter28 |
 | R11 | Session dot | Circle, diameter6 / radius3 | CSS 50%; rendered circular radius 3 | Keep circle, radius3 |
 | R12 | Command shortcut badge | Circle, diameter18 / radius9 | CSS 9px; rendered circular radius 9 | Keep circle, radius9 |
-| R13 | Quota glass: closed / expanded | 14 | CSS 14px; rendered circular radius 14 | Keep14 in both states |
-| R14 | Quota summary button background | No independent fill | CSS 14px; rendered circular radius 14 | Keep no independent fill |
 | R15 | Find bar glass | 12 | CSS 12px; rendered circular radius 12 | Keep12 |
 | R16 | Find Previous / Next / Close hover | Requested16; rx11 / ry16 at22×38 | CSS 0px; rendered circular radius 0 | Keep for now; any new shape needs a focused visual decision |
 | R17 | ClickView keyboard focus ring | Tab16; other controls request14; inset2; stroke2 | Tab outline2, offset−3 on18pt host; other CSS outlines follow their host | Keep per-control focus shapes |
@@ -63,8 +61,6 @@ The prototype inspector measures its current uniform circular CSS corners, inclu
 - **R10** — Add and pin share the circular button background. [Source](../crates/combe/src/chrome_view.rs).
 - **R11** — Drawn with an oval in a square frame. A size-derived circle is not a general rounded-rectangle token. [chrome_view.rs:14,66–80](../crates/combe/src/chrome_view.rs#L14).
 - **R12** — The badge background exists only while shortcut hints are shown. Its geometry is reserved while hidden; selecting this ID measures that reserved shape. [chrome_view.rs:85–94](../crates/combe/src/chrome_view.rs#L85).
-- **R13** — The same glass panel grows upward. A28pt chip is a capsule; changing only the expanded radius would introduce a separate shape transition. [quota_panel.rs:69](../crates/combe/src/quota_panel.rs#L69).
-- **R14** — The native summary disables hover fill; the14pt visible surface belongs to R13. HTML14 on the transparent trigger is not another painted layer. [quota_panel.rs:392–408](../crates/combe/src/quota_panel.rs#L392).
 - **R15** — The material has radius12, but it is a sibling of the field and action buttons. Its clipping does not clip those sibling controls. Native height38; prototype height is content-derived. [find_bar.rs:117–122](../crates/combe/src/find_bar.rs#L117).
 - **R16** — All three native actions use the shared ClickView fill. HTML buttons have no rounded hover surface. This is not the12pt exterior glass. [find_bar.rs:155–177; chrome_view.rs:43–53](../crates/combe/src/find_bar.rs#L155).
 - **R17** — The focus path uses the instance corner radius minus2. Tabs use16; all other ClickViews retain14 before per-axis bounds clipping. Frames, hit tests and focus actions are unchanged. [Source](../crates/combe/src/chrome_view.rs).
@@ -91,7 +87,6 @@ The prototype inspector measures its current uniform circular CSS corners, inclu
 | Repo heading,height30 | 16 /15 on hover | 14 /13 |
 | Workspace row,height34 | 16 /16 on hover or selection | 14 /14 |
 | Find action,22×38 | 11 /16 on hover | 9 /14 |
-| Quota summary,height28 | None; glass14 behind it | 14 /12 at normal summary widths |
 
 The native corner settings are34,18,16,14,12, plus zero and circles derived from diameters6 and18. Other values in the table are constrained path geometry or system/prototype-only shapes. The sidebar's3/24 shadow blur values are not corner radii.
 
@@ -99,4 +94,4 @@ The native corner settings are34,18,16,14,12, plus zero and circles derived from
 
 Only the Tab drawing radius and prototype list token differ from the other control defaults. Frames, hit targets, hover timers, keyboard actions, clipping owners and terminal surfaces retain their existing behavior. `ClickView::hitTest` uses the view hierarchy rather than the rounded path.
 
-Native acceptance covers active/inactive Tab hover and keyboard focus in light and dark appearances, plus unchanged row and Find controls. The current change passes `make check` and all116 prototype assertions. The owner verified Tab hover, selection and keyboard focus in light and dark appearances, plus row, Find, Tab click and Close behavior.
+Native acceptance covers active/inactive Tab hover and keyboard focus in light and dark appearances, plus unchanged row and Find controls. The current change passes `make check` and all 90 prototype assertions. The owner verified Tab hover, selection and keyboard focus in light and dark appearances, plus row, Find, Tab click and Close behavior.

@@ -6,7 +6,7 @@ Built for personal use, exclusively on Apple Silicon Macs. Private GitHub Releas
 
 ## Interface contract
 
-[design.html](design.html) is the permanent interactive GUI reference: its CSS tokens and component states define visuals; this document defines behavior and ownership. Open it directly, or serve this directory for interaction checks. Terminal output and quota values are samples.
+[design.html](design.html) is the permanent interactive GUI reference: its CSS tokens and component states define visuals; this document defines behavior and ownership. Open it directly, or serve this directory for interaction checks. Terminal output is sample text.
 
 The **Show spacing** inspector, [spacing inventory](spacing.md), and [radius inventory](radii.md) use stable IDs to distinguish native source values, live prototype measurements, and proposals. Select an area and measurement to inspect edges, zero gaps, and state-dependent space. **Corner radii** R01–R26 distinguish visible surfaces, transparent targets, focus rings, circles, and system-owned shapes. Recommendations require approval; current geometry is specified below.
 
@@ -42,7 +42,6 @@ The built-in Home workspace is one `home` row without a repo heading or disclosu
 - An SSH client, WSL, remote hosts, a PTY daemon that survives app updates
 - A settings GUI, a theme market, cloud sync, user configuration files
 - A telemetry backend, network reporting, or a usage dashboard
-- A third quota provider, quota settings, or usage fetched from the network
 - Creating or deleting worktrees (that stays with `git` / `gmc`)
 - A hand-written VT parser, glyph atlas, or renderer
 
@@ -83,8 +82,6 @@ The sidebar's single glass surface has chip, transient catalog, and pinned state
 | Repo heading | 30 pt high, folder symbol, trailing disclosure indicator, 12 pt medium system text |
 | Workspace row | 34 pt high with 2 pt vertical spacing; 16 pt corners; session dot at 32 pt, label at 48 pt, and selected checkmark |
 | Shortcut hint | The close button's 20 pt circle in its pressed fill, holding an 11 pt medium tabular numeral in chrome primary text, centered horizontally and vertically using its measured text height; occupies the close button's frame, 10 pt from the right edge; replaces the checkmark without moving the row |
-| Quota chip | 28 pt high, 14 pt corners; content-sized summary with 8 pt horizontal text insets on one glass surface; no separate summary hover fill |
-| Quota details | 304 pt wide; the same glass surface and 14 pt corners as the chip; expands upward with a fixed bottom-left and fixed summary; 16 pt top and side insets, 12 pt bottom inset; 8 pt column and heading-to-row gaps, 30 pt rows, 16 pt between providers |
 | Find bar | Native search field, match counter, previous/next and close controls; compact rounded surface in the focused pane's top-right |
 
 The 12 pt gap separates traffic lights, chip, and tabs. Dragging a pinned sidebar's right glass border resizes its 300 pt default width within 160–420 pt, changing the right edge and label width. Its 4 pt resize target sits immediately outside the glass, clear of the catalog, and shows the resize cursor without another click after pinning. Ordinary window resizing preserves sidebar width. Narrow headers truncate text before displacing buttons; catalog overflow scrolls. The custom split view forwards `mouseDown:` to `NSSplitView`, which owns divider tracking and constraints. Full screen hides traffic lights without leaving dead controls.
@@ -133,25 +130,13 @@ The View menu offers Follow System (default), Light, and Dark. Overrides last fo
 | Live session mark | `#65c888` | `#248247` |
 | Inactive session mark | `#85878d` | `#85878d` |
 
-Native material supplies blur and accessibility fallback. An appearance-adaptive neutral tint, diagonal highlight, and thin white edge keep the chip light and expanded catalog and quota panels fuller. The active tab uses a fuller tint of its own with a stronger edge, faintly dark in light mode, because it must separate from idle tabs sitting beside it. Light glass has a brighter edge; dark glass a restrained highlight. Chrome colors follow effective appearance independently of window and terminal backgrounds. Quota thresholds and system warning colors do not vary by appearance.
+Native material supplies blur and accessibility fallback. An appearance-adaptive neutral tint, diagonal highlight, and thin white edge keep the chip light and the expanded catalog panel fuller. The active tab uses a fuller tint of its own with a stronger edge, faintly dark in light mode, because it must separate from idle tabs sitting beside it. Light glass has a brighter edge; dark glass a restrained highlight. Chrome colors follow effective appearance independently of window and terminal backgrounds.
 
-Chrome uses the system font: 12 pt for chips, tabs, repo headings, and quota values; 13 pt for workspace rows and semibold provider headings. Percentages and shortcut hints use tabular digits. Terminals default to 12 pt Fira Code Light with explicit Noto Sans Mono CJK SC codepoint fallback; bold text still uses Fira Code Bold. Ghostty shell integration retains title and prompt marking and keeps the block cursor at the prompt. Both ANSI palettes are compiled in `habits.rs`.
+Chrome uses the system font: 12 pt for chips, tabs, and repo headings, and 13 pt for workspace rows. Shortcut hints use tabular digits. Terminals default to 12 pt Fira Code Light with explicit Noto Sans Mono CJK SC codepoint fallback; bold text still uses Fira Code Bold. Ghostty shell integration retains title and prompt marking and keeps the block cursor at the prompt. Both ANSI palettes are compiled in `habits.rs`.
 
-Every surface, including split and zoomed panes, has 8 pt base padding on all sides; Ghostty balances whole-cell grid remainders. The quota summary starts at the terminal area's left edge with the same 8 pt text inset.
+Every surface, including split and zoomed panes, has 8 pt base padding on all sides; Ghostty balances whole-cell grid remainders.
 
 Appearance changes update window background, native material, semantic text colors, Ghostty configuration, and all surfaces, including hidden and zoomed panes. Preserve shells, scrollback, split trees, selection ownership, and font family, size (including user adjustments), weight, spacing, and CJK fallback. New surfaces inherit effective appearance. Check Latin, CJK, bold, ANSI colors, cursor, and selection in both modes; light glass must not retain hard-coded light text.
-
-### Quota
-
-The status line sits under terminals only. Sources are local Claude `~/.claude/rate-limits.json` (or `$CLAUDE_CONFIG_DIR/rate-limits.json`) and Codex `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` (default `~/.codex`). Combe never reads credentials, accesses Keychain, queries usage endpoints, starts a CLI, or installs hooks. Claude's externally configured statusline writer supplies `rate_limits`; its `updated_at` epoch timestamp is ignored. Read the whole file up to 64 KiB. Larger, missing, or invalid snapshots make that provider unavailable.
-
-Codex discovery scans session metadata in the background, including old dates for resumed sessions. Read at most eight recently modified files, at most the last 1 MiB each; skip incomplete lines and select the newest timestamped `event_msg` / `token_count` snapshot for the `codex` bucket or legacy records without a limit ID. Reuse cached snapshots for unchanged files. Classify windows by duration, ignoring primary/secondary position; omit unsupported durations. Events outside the read budget stay unavailable.
-
-The chip lists available providers and remaining percent of each tighter 5h/7d window. Hover or activation expands the same chip upward to show windows, including Claude Fable when supplied. Use provider headings without a Window / Remaining / Resets in header. Rows show window, remaining percent, and reset interval with accessible labels. Details share the transient sidebar's 150 ms entry, 250 ms exit, drag cancellation, keyboard-focus protection, and Escape behavior.
-
-Used quota at 60 percent is orange, at 80 percent red. In the summary, color only the affected percentage; names, separators, and other providers keep normal text color. Hide unavailable providers; with none, remove the chip and reserved status height.
-
-Snapshots establish no account identity or current-login claim. Other devices or account switches can make values stale; passing a reset time never produces a fresh percentage. Persist no quota data. Read once at startup, every 15 minutes while focused, and on activation only after five minutes since the last check. Both intervals are compiled in `habits.rs`.
 
 ## Terminals
 
@@ -189,7 +174,7 @@ Use a 180 ms ease-in-out crossfade, immediate under Reduce Motion. Repeated togg
 
 Zoom moves the focused surface above its hidden split tree, leaving a placeholder for restoration without recreating terminals. Zoom is retained per tab; toggling restores it. Closing a pane or adding a split restores the tree first. Single-surface tabs are unchanged.
 
-The enlarged surface keeps its full bounds. A non-interactive overlay draws four square corner marks, each 12 pt along either edge and 1 pt thick, inset 4 pt from the surface edge so the bottom status strip keeps a clear gap, in muted chrome color at 50% opacity. It has no fill, shadow, animation, or continuous edge. It follows effective appearance and root resizing, never takes focus or intercepts input, and exists only for the lifetime of `Zoom`. Restore removes it before restoring the split tree, including close, divide, move-to-tab, and `goto_split` paths. Unlike the transient attention-colored PaneGuide, these neutral corners remain until restoration. No attention color is used for zoom.
+The enlarged surface keeps its full bounds. A non-interactive overlay draws four square corner marks, each 12 pt along either edge and 1 pt thick, inset 4 pt from the surface edge, in muted chrome color at 50% opacity. It has no fill, shadow, animation, or continuous edge. It follows effective appearance and root resizing, never takes focus or intercepts input, and exists only for the lifetime of `Zoom`. Restore removes it before restoring the split tree, including close, divide, move-to-tab, and `goto_split` paths. Unlike the transient attention-colored PaneGuide, these neutral corners remain until restoration. No attention color is used for zoom.
 
 Tabs carry no zoom mark; the corners are the only signal, and they are visible whenever the zoomed tab is. The prototype's Zoomed pane selector enters zoom on the current tab; Cmd-Shift-Return toggles it. Switching tabs or workspaces preserves each tab's zoom state. Native acceptance must check nested zoom/restore, window resizing, workspace and tab return, light/dark changes, restore-before-close/divide/navigation, and immediate typing.
 
@@ -345,13 +330,11 @@ crates/combe
   geometry.rs          shared native rectangle construction
   sidebar.rs           catalog adapter
   sidebar_panel.rs     catalog refresh, sidebar controls, interaction state, and geometry
-  quota.rs             Claude and Codex subscription windows
-  quota_panel.rs       quota cache, refresh scheduling, chip, and expanding details
   telemetry.rs         study log switch, event records, and the writer thread
   habits.rs            every preference, compiled in
 ```
 
-The quota panel owns its cached usage, polling state, and views. The window mounts it, supplies callbacks for current window activity and layout, and uses its height when positioning terminal content. Shared chrome views dispatch clicks through callbacks without owning workspace or quota state.
+Shared chrome views dispatch clicks through callbacks without owning workspace state.
 
 The sidebar panel owns its catalog snapshot, refresh scheduling, collapsed groups, hover timer, keyboard navigation, and views. The window supplies the current workspace and live session marks, handles workspace activation, and reserves space when the sidebar is pinned. The tab bar receives tab IDs, labels, and the selected ID; it emits create, select, and close actions. The window retains tab and terminal lifecycle, occlusion, close confirmation, and focus coordination. Components do not access the window's private state.
 
@@ -367,7 +350,6 @@ Preserve these capabilities when changing chrome. Prototype states demonstrate a
 | Catalog | Add multiple repos with the native directory picker; include folder workspaces; Home is a single `home` row without adding a repo; adding `$HOME` as a repo replaces the built-in row; refresh on activation without blocking input |
 | Hover panels | Check entry, return-to-chip and exit delays; fast pointer sweeps, drag, outside click, Escape, blur, keyboard focus, pinning and resizing |
 | Workspace shortcuts | Command hints, visible-row numbering after repo collapse, Cmd-1 through Cmd-9, and closed-catalog tab shortcuts; no Command input reaches the PTY |
-| Quota | Both providers, each provider alone, missing snapshots, 5h/7d and Fable rows, warning colors and expired reset time; no network or credential access |
 | Search and clipboard | Open find, type, step both directions, close and restore terminal focus; copy, ordinary paste, copy-on-select and URL opening remain available |
 | Window and process lifetime | Reopen, minimize, full screen, close and quit confirmation with a foreground process; background child exit preserves current focus |
 | Appearance | System/light/dark in the same process, including hidden and zoomed surfaces; typography and terminal state remain stable |
@@ -376,7 +358,7 @@ Run `make check` and inspect the real AppKit window. After menu changes verify C
 
 ```js
 const checks = await import("./design.check.js");
-for (const name of ["default", "checkQuota", "checkShortcuts", "checkHoverIntent", "checkAppearanceAndComponents", "checkSpacing", "checkZoom"]) {
+for (const name of ["default", "checkShortcuts", "checkHoverIntent", "checkAppearanceAndComponents", "checkSpacing", "checkZoom"]) {
   console.log(name, await checks[name]());
 }
 ```
@@ -393,4 +375,3 @@ Inspect both appearances and the component selector, including Typography. User-
 - Preferences as Rust constants over a config file.
 - `initial_input` plus a confirmation alert over `config.command`: libghostty always runs `command` through `/bin/sh -c`, and an external URL must never reach a shell without the user seeing the line.
 - Persisting the telemetry switch is a deliberate exception to preferences-as-constants. It is one boolean the owner flips from the CLI to study his own usage, so it cannot be compiled in, and a study log that forgot itself on every restart would be useless. The exception is exactly that boolean in its own file: it never grows a second field, a config format, a GUI entry, or a menu item, and everything about how the log behaves stays in `habits.rs`. The GUI is unchanged, so `docs/design.html` has nothing to show.
-- Quota is a compiled instrument, not a surface. Local snapshots of tools the owner already runs may show remaining percent. Claude and Codex are the closed provider list. It may not grow another panel, another provider, a setting, or a network.
